@@ -223,7 +223,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 {
 /* Nothing personal is in this file. The board's content arrives in feed.json, encrypted;
    the key is made on the display from the code typed at setup and never leaves it. */
-const APP='7cf2323486',PREVIEW=null;
+const APP='22de070b0f',PREVIEW=null;
 let FACES=[],people=['',''],made=0,morning=null;
 const $=id=>document.getElementById(id),deck=$('deck');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -489,7 +489,7 @@ function amPaint(el,st,p,d,ck,w){const wk=w?w.t+w.p+w.s+(w.warm?1:0):'';ck=ck||[
     el.querySelector('[data-sun]').setAttribute('transform',`translate(${(300+r*330).toFixed(1)} ${(450-r*330).toFixed(1)})`)}
   if(m&&el._b!==b){el._b=b;el.querySelector('.fr').innerHTML=amDigits(b)}}
 /* ---- the countdown takes over the screen in the morning, then hands it back ---- */
-let amAway=0,amT=0,amWx=null,amWxKey='',amBusy=false;
+const AM_BACK=2e4;let amAway=0,amT=0,amWx=null,amWxKey='',amBusy=false;
 const amDayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 /* Checks are kept on this display only, and start fresh every day. */
 function amCk(v){const k=amDayKey(Date.now());if(v)return ls('mb.ck',JSON.stringify({k,v}));try{const o=JSON.parse(ls('mb.ck')||'null');return o&&o.k===k?o.v:[]}catch(e){return []}}
@@ -510,11 +510,11 @@ function amTick(){clearTimeout(amT);const now=Date.now();let wait=1e3,st=null;
 function amSize(){document.documentElement.style.setProperty('--au',Math.min(innerWidth/960,innerHeight/480)+'px')}
 addEventListener('resize',amSize);amSize();
 $('am').addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;const k=b.dataset.ck,v=amCk();amCk(v.includes(k)?v.filter(x=>x!==k):v.concat(k));amTick()});
-/* Swipe the countdown aside to use the board; it comes back a minute after the last touch. */
+/* Swipe the countdown aside to use the board; it comes back after 20 quiet seconds. */
 let amX=null;$('amw').addEventListener('pointerdown',e=>{amX=[e.clientX,e.clientY]});
-addEventListener('pointerup',e=>{if(!amX)return;const dx=e.clientX-amX[0],dy=e.clientY-amX[1];amX=null;if(Math.abs(dx)>innerWidth*.12&&Math.abs(dx)>2*Math.abs(dy)){amAway=Date.now()+6e4;amTick()}});
-['pointerdown','touchstart','scroll'].forEach(k=>addEventListener(k,()=>{if(amAway>Date.now())amAway=Date.now()+6e4},{passive:true,capture:true}));
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('amw').hidden){amAway=Date.now()+6e4;amTick()}});
+addEventListener('pointerup',e=>{if(!amX)return;const dx=e.clientX-amX[0],dy=e.clientY-amX[1];amX=null;if(Math.abs(dx)>innerWidth*.12&&Math.abs(dx)>2*Math.abs(dy)){amAway=Date.now()+AM_BACK;amTick()}});
+['pointerdown','touchstart','scroll'].forEach(k=>addEventListener(k,()=>{if(amAway>Date.now())amAway=Date.now()+AM_BACK},{passive:true,capture:true}));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('amw').hidden){amAway=Date.now()+AM_BACK;amTick()}});
 document.addEventListener('visibilitychange',amTick);amTick();
 
 /* ---- updates ---- */
