@@ -214,16 +214,36 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 #amw{position:absolute;top:0;left:0;right:0;bottom:0;z-index:10;background:#18202C;display:flex;align-items:center;justify-content:center;touch-action:none}
 #am{--u:var(--au,1px);flex:none;width:calc(var(--u)*960);height:calc(var(--u)*480);padding:calc(var(--u)*22) calc(var(--u)*36) 0}
 .tall #am .top{align-items:baseline}
+#nite{position:absolute;top:0;left:0;right:0;bottom:0;z-index:11;background:#05070F;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#nite .face{--u:var(--au,1px);--bg:#05070F;--fg:#8C7350;flex:none;width:calc(var(--u)*960);height:calc(var(--u)*480);padding:calc(var(--u)*22) calc(var(--u)*36) 0}
+#nite .scene{opacity:.3}#nite [data-kids],#nite [data-sun],#nite .scene [transform^="translate(262"]{display:none}
+#nite .nt{font:600 calc(var(--u)*190)/.86 var(--disp);font-variant-numeric:tabular-nums}
+#nite .nd{font:600 calc(var(--u)*32)/1.1 var(--disp);margin-top:calc(var(--u)*14)}
+#nite .nx{font:500 calc(var(--u)*24)/1.2 var(--disp);margin-top:calc(var(--u)*8);color:#75603F}
+/* Evening colors for every screen. */
+.face{transition:background-color 1.5s}
+.dark #bar{--dot:#C9CFD8}
+.dark .ops{--bg:#0F141D;--fg:#D3D9E2}
+.dark .week button{background:#1C2430;color:#9BA6B5}.dark .week .past{background:none}.dark .week [aria-pressed=true]{background:#4A5463;color:#fff}
+.dark .week .now{background:#D3D9E2;color:#10141C}.dark .week .home{background:#C08F3C;color:#10141C}
+.dark .day{color:#E6E9EE}.dark .day .j{background-color:#1D3352}.dark .day .k{background-color:#74162A}
+.dark .day ul:nth-of-type(n+3){background-image:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35))}
+.dark .both{background:#134C38;color:#E6E9EE}.dark .dinner{background:#7A5A24;color:#FFF3DC}.dark .dinner:disabled{background:#1C2430;color:#9BA6B5}
+.dark .menu{background:#1A212C;color:#D3D9E2}.dark #deck .chip{background:#8A6728;color:#FFF3DC}
+.dark .tr{--fg:#E4E1D8}.dark .as{--bg:#12213A}.dark .sp{--bg:#0D2B38}.dark .og{--bg:#33212F}.dark .gp{--bg:#23262F}
+.dark #deck .tr{background-image:radial-gradient(circle at 44% 7%,#fff 1.4px,transparent 2.0px),radial-gradient(circle at 50% 17%,#fff 1px,transparent 1.6px),radial-gradient(circle at 57% 6%,#fff 1.2px,transparent 1.8px),radial-gradient(circle at 64% 13%,#fff 1px,transparent 1.6px),radial-gradient(circle at 72% 5%,#fff 1.5px,transparent 2.1px),radial-gradient(circle at 47% 28%,#fff 1px,transparent 1.6px),radial-gradient(circle at 90% 24%,#fff 1.2px,transparent 1.8px),radial-gradient(circle at 95% 14%,#fff 1px,transparent 1.6px),radial-gradient(circle at 82% 19%,#fff 1px,transparent 1.6px)}
+.dark #deck .tr .scene{filter:brightness(.42) saturate(.85)}
+.dark .sn{--bg:#080C24}.dark .sn .curve{opacity:.85}
 </style>
 <div id="stage"><main id="deck" tabindex="0" aria-label="Faces"></main>
 <nav id="bar"><button id="prev" aria-label="Previous face">‹</button><button id="next" aria-label="Next face">›</button><div id="dots"></div><span id="stat" role="status"></span></nav>
-<div id="amw" hidden><section class="face am" id="am" aria-label="Morning countdown"></section></div><div id="wait">Loading…</div>
+<div id="amw" hidden><section class="face am" id="am" aria-label="Morning countdown"></section></div><div id="nite" hidden><section class="face am" data-s="0"></section></div><div id="wait">Loading…</div>
 <form id="setup" hidden><h1>Mini-Board</h1><p>Type the six-word code for this display.</p><div><input id="code" aria-label="Six-word code" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false"><button>Start</button></div><output id="err"></output></form></div>
 <script>
 {
 /* Nothing personal is in this file. The board's content arrives in feed.json, encrypted;
    the key is made on the display from the code typed at setup and never leaves it. */
-const APP='22de070b0f',PREVIEW=null;
+const APP='9df7f4d4ec',PREVIEW=null;
 let FACES=[],people=['',''],made=0,morning=null;
 const $=id=>document.getElementById(id),deck=$('deck');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -506,7 +526,21 @@ function amTick(){clearTimeout(amT);const now=Date.now();let wait=1e3,st=null;
     if(p&&now>p.start-36e5&&now<p.end)amForecast();
     if(st){const el=$('am');$('amw').hidden=false;amPaint(el,st,p,morning,p.start&&new Date(p.start).getHours()<12?amCk():[],amWeatherNow(p,now));const c=el.querySelector('.clk');if(c&&!c.firstChild)clock();wait=st.s>=4&&st.s<7?33:200}}
   if(!st)$('amw').hidden=true;
+  niteTick(now,!!st);
   amT=setTimeout(amTick,wait)}
+/* ---- night: a dim clock over the sleeping house. A tap wakes the board for 20 seconds. From early evening every screen wears darker colors. ---- */
+let niteDraw='',niteText='';
+function niteOn(now,from){const c=morning&&morning.night||{},at=s=>{const p=s.split(':');return +p[0]*60+ +p[1]},d=new Date(now),m=d.getHours()*60+d.getMinutes(),a=at(from?c.dark||'20:00':c.from||'21:30'),b=at(c.to||(morning&&morning.start)||'05:00');return a>b?m>=a||m<b:m>=a&&m<b}
+/* What the next morning holds, so nobody has to look it up at bedtime. */
+function niteNext(now){if(!morning)return '';const d=new Date(now),late=d.getHours()<12,t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+(late?0:1),6).getTime(),p=amDay(morning,t,amOff);if(!p)return '';
+  const day=late?'Today':'Tomorrow';if(p.kind==='easy')return day+': '+(p.later||'nowhere to be early');
+  return `${day}: leave at ${new Date(p.leave).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})} for ${esc(p.to)}`+({chess:', bring the chess set',robot:', robotics day'}[p.club]||'')}
+function niteTick(now,busy){const night=!busy&&FACES.length>0&&$('setup').hidden&&!document.hidden&&niteOn(now),show=night&&now>=amAway,n=$('nite'),e=n.firstElementChild;
+  document.body.classList.toggle('dark',FACES.length>0&&niteOn(now,1));n.hidden=!show;if(!show)return;
+  if(!niteDraw){niteDraw='1';e.innerHTML=AM_SCENE('easy','',false,null)+'<div class="mid"><div class="nt"></div><div class="nd"></div><div class="nx"></div></div>'}
+  const d=new Date(now),t=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(/ [AP]M/,''),k=t+d.getDate()+niteNext(now);if(k===niteText)return;niteText=k;
+  e.querySelector('.nt').textContent=t;e.querySelector('.nd').textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});e.querySelector('.nx').innerHTML=niteNext(now)}
+$('nite').addEventListener('click',()=>{amAway=Date.now()+AM_BACK;ahead=0;menu=false;render();go(0,true);amTick()});
 function amSize(){document.documentElement.style.setProperty('--au',Math.min(innerWidth/960,innerHeight/480)+'px')}
 addEventListener('resize',amSize);amSize();
 $('am').addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;const k=b.dataset.ck,v=amCk();amCk(v.includes(k)?v.filter(x=>x!==k):v.concat(k));amTick()});
