@@ -277,6 +277,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 .am.dad[data-s="c"] .say2,.am.dad[data-s="d"] .say2{font-weight:700;margin-top:calc(var(--u)*12)}
 .am.dad h1{font-size:calc(var(--u)*118)}.am.dad[data-s="home"] h1{font-size:calc(var(--u)*140);animation:amBeat 1.4s infinite}.am.dad[data-s="d"] .num{animation:amBeat 2s infinite}
 .dad .hb{position:absolute;left:0;right:0;bottom:calc(var(--u)*98);display:flex;justify-content:center;z-index:6}
+.dad[data-errand="1"] .hb{bottom:calc(var(--u)*40)}
 .dad .hb button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*10);width:calc(var(--u)*392);height:calc(var(--u)*48);border-radius:calc(var(--u)*10);background:#fff;color:#18202C;font:700 calc(var(--u)*25)/1 var(--disp)}
 .dad .hb button svg{width:calc(var(--u)*32);height:calc(var(--u)*32);color:#1E7F5C}.dad .hb button:focus-visible{outline:calc(var(--u)*4) solid #18202C;outline-offset:calc(var(--u)*-8)}
 .dad[data-s="home"] .hb button{width:calc(var(--u)*220);background:#1B2766;color:#fff;font-weight:600;font-size:calc(var(--u)*24)}
@@ -329,7 +330,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 {
 /* Nothing personal is in this file. The board's content arrives in feed.json, encrypted;
    the key is made on the display from the code typed at setup and never leaves it. */
-const APP='5634050f73',PREVIEW=null;
+const APP='757b9187b9',PREVIEW=null;
 let FACES=[],people=['',''],made=0,morning=null;
 const $=id=>document.getElementById(id),deck=$('deck');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
