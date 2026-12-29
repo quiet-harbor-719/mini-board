@@ -267,7 +267,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 {
 /* Nothing personal is in this file. The board's content arrives in feed.json, encrypted;
    the key is made on the display from the code typed at setup and never leaves it. */
-const APP='2007d1ab6c',PREVIEW=null;
+const APP='f616c7f7ad',PREVIEW=null;
 let FACES=[],people=['',''],made=0,morning=null;
 const $=id=>document.getElementById(id),deck=$('deck');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -495,6 +495,16 @@ function amStar(c,x,y,r,rot,face){c.save();c.translate(x,y);c.rotate(rot);c.begi
   c.fill();if(face){c.stroke();c.rotate(-rot*.85);c.fillStyle='#18202C';[-1,1].forEach(k=>{c.beginPath();c.ellipse(k*r*.17,-r*.08,r*.065,r*.11,0,0,7);c.fill()});
     c.beginPath();c.arc(0,r*.06,r*.2,.15,Math.PI-.15);c.lineWidth=r*.07;c.lineCap='round';c.strokeStyle='#18202C';c.stroke()}
   c.restore()}
+/* A reward sound: a bright rising "ta-da" when a boy earns his gold star, a bigger sparkle when all four are in. Triggered by the tap, so it needs no autoplay. Silent on the board's quiet (night/dark) hours. */
+let amAC=null;
+function amDing(big){try{
+  if(document.body.classList.contains('dark'))return;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  amAC=amAC||new AC();if(amAC.state==='suspended')amAC.resume();
+  const t0=amAC.currentTime+.01,hit=(f,at,dur,vol,type)=>{const o=amAC.createOscillator(),g=amAC.createGain();o.type=type||'triangle';o.frequency.setValueAtTime(f,t0+at);o.connect(g);g.connect(amAC.destination);g.gain.setValueAtTime(0,t0+at);g.gain.linearRampToValueAtTime(vol,t0+at+.012);g.gain.exponentialRampToValueAtTime(.0006,t0+at+dur);o.start(t0+at);o.stop(t0+at+dur+.03)};
+  if(big){[523.25,659.25,783.99,1046.5].forEach((f,i)=>hit(f,i*.085,.5,.26,'triangle'));[1318.5,1760,2093].forEach((f,i)=>hit(f,.34+i*.05,.5,.12,'sine'))}
+  else{[659.25,830.61,1046.5].forEach((f,i)=>hit(f,i*.08,.42,.24,'triangle'));hit(1567.98,.17,.4,.1,'sine')}
+}catch(e){}}
 function amFly(el,i,from,all){
   const spot=el.querySelector('.w'+i+' b svg');if(!spot)return;
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
@@ -530,7 +540,7 @@ function amPaint(el,st,p,d,ck,w){const wk=w?w.t+w.p+w.s+(w.warm?1:0):'';ck=ck||[
     const cv=el.querySelector('canvas.fx');q.innerHTML=amBar(d,ck);if(k){const z=q.querySelector('[data-ck="'+k+'"]');if(z)z.focus({preventScroll:true})}
     if(cv&&cv._s)cv._s=cv._s.filter(s=>{const z=q.querySelector('.w'+s.i+' b svg');if(!z)return false;s.spot=z;if(!s.b)z.style.visibility='hidden';return true});
     if(had!=null)[0,1].forEach(i=>{const now=ck.includes(i+'b')&&ck.includes(i+'t'),was=had.includes(i+'b')&&had.includes(i+'t');
-      if(now&&!was)amFly(el,i,q.querySelector('[data-ck="'+ck[ck.length-1]+'"]'),ck.length>=4)})}
+      if(now&&!was){amDing(ck.length>=4);amFly(el,i,q.querySelector('[data-ck="'+ck[ck.length-1]+'"]'),ck.length>=4)}})}
   const m=el.querySelector('.mn'),[a,b]=st.easy?[String(Math.ceil(st.left/AM_M)),'']:amNum(st);
   if(el._a!==a){el._a=a;if(m)m.innerHTML=amDigits(a);
     const L=st.left/AM_M,n=st.s<2?58:st.s<4?164+(60-L)*.9:st.s<6?262+(15-L)*2.2:128;el.style.setProperty('--n',n.toFixed(1));
