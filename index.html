@@ -307,7 +307,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 {
 /* Nothing personal is in this file. The board's content arrives in feed.json, encrypted;
    the key is made on the display from the code typed at setup and never leaves it. */
-const APP='d5a4e15e22',PREVIEW=null;
+const APP='6074c5a363',PREVIEW=null;
 let FACES=[],people=['',''],made=0,morning=null;
 const $=id=>document.getElementById(id),deck=$('deck');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -629,7 +629,7 @@ function amPaint(el,st,p,d,ck,w){const wk=w?w.t+w.p+w.s+(w.warm?1:0):'';ck=ck||[
 function dadDay(c,now){if(!c)return null;const t=new Date(now),at=s=>{const p=s.split(':');return new Date(t.getFullYear(),t.getMonth(),t.getDate(),+p[0],+p[1]).getTime()};
   const key=t.getFullYear()+'-'+p2(t.getMonth()+1)+'-'+p2(t.getDate());/* What he said himself comes first, then his planned days off. */
   const own=(c.days||{})[key]||((c.off||[]).includes(key)?'off':'');if(own==='off'||!own&&!(t.getDay()%6))return null;
-  const home=at(own||c.home);return {start:Math.min(at(c.from),home-AM_H),home,end:at(c.until),own:!!own&&own!==c.home}}
+  const home=at(own||c.home),er=c.errand&&c.errand.date===key?{label:c.errand.label||'Errand',at:c.errand.at?at(c.errand.at):home-10*AM_M}:null;return {start:Math.min(at(c.from),home-AM_H),home,end:at(c.until),own:!!own&&own!==c.home,errand:er}}
 /* here: the moment somebody tapped the button today, or 0. */
 const DAD_PARTY=8e3;
 function dadState(p,now,here){if(!p||now<p.start||now>=p.end)return null;
@@ -661,10 +661,12 @@ const DAD_LIGHT='<g class="tl" transform="translate(604 436) scale(.6)"><path d=
 function dadGround(w){const g=amGround(w);if(!w)return '';if(w.p==='snow'||w.p==='ice')return g.replace(/<g class="sch"[\s\S]*?<\/g>/,'').replace(/translate\(2 438\)/g,'translate(722 438)');return g}
 /* The boys, without their school backpacks. */
 const dadKid=(c,k,w)=>amKid(0,1,c,k,w).replace(/<rect x="-\d+" y="-32" width="15"[^>]*>/,'');
-const DAD_SCENE=w=>{const wet=w&&(w.p==='rain'||w.p==='storm');return `<svg class="scene" viewBox="0 0 960 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+const DAD_ERRAND=label=>`<g transform="translate(400 404) scale(.72)"><rect x="0" y="-96" width="150" height="96" fill="#EDF1F4"/><rect x="0" y="-96" width="150" height="9" fill="#CBD3DA"/><rect x="-8" y="-120" width="166" height="23" rx="3" fill="#C8102E"/><text x="75" y="-103" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="20" letter-spacing="3" fill="#fff">${label.toUpperCase()}</text><g transform="translate(140 -108)" fill="#fff"><rect x="-7" y="-2.5" width="14" height="5" rx="1.5"/><rect x="-2.5" y="-7" width="5" height="14" rx="1.5"/></g><rect x="16" y="-78" width="42" height="34" fill="#9FC3DD"/><rect x="92" y="-78" width="42" height="34" fill="#9FC3DD"/><rect x="62" y="-58" width="26" height="58" fill="#56626E"/><path d="M75-58V0" stroke="#3B4650" stroke-width="2"/></g>`;
+const DAD_ROAD_BACK='<path d="M40 460Q470 372 900 460L900 446Q470 360 40 446Z" fill="#59636F"/><path d="M54 453Q470 368 886 453" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="20 15"/>';
+const DAD_SCENE=(w,errand)=>{const wet=w&&(w.p==='rain'||w.p==='storm');return `<svg class="scene" viewBox="0 0 960 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 ${amSky(w).replace('translate(842 150)','translate(884 132) scale(.88)')}<g data-sun><circle r="46" fill="#FFF0B8"/></g>
 <g transform="translate(0 -68)"><path class="hill" d="M0 372C150 350 290 382 430 360C600 332 780 340 960 352V480H0Z"/><path class="grass" d="M0 412C260 398 620 398 960 408V560H0Z"/>
-<path d="M0 447H960" stroke="#59636F" stroke-width="24"/><path d="M0 448H960" stroke="#fff" stroke-width="2.5" stroke-dasharray="26 20"/>
+${errand?DAD_ROAD_BACK+DAD_ERRAND(errand.label):'<path d="M0 447H960" stroke="#59636F" stroke-width="24"/><path d="M0 448H960" stroke="#fff" stroke-width="2.5" stroke-dasharray="26 20"/>'}
 <g transform="translate(46 438)">${DAD_TOWER}</g><g transform="translate(722 438)">${AM_HOUSE}</g>${dadGround(w)}${DAD_LIGHT}
 <g class="fam" transform="translate(0 416)"><g transform="translate(${wet?718:704} 0) scale(-.85 .85)">${dadKid('#1E7F5C','#F2B64E',w)}</g><g transform="translate(${wet?768:746} 0) scale(-.85 .85)">${dadKid('#C8102E','#2B4C7E',w)}</g></g>
 <g class="pup" transform="translate(654 437) scale(-.85 .85)">${AM_DOG}</g>
@@ -674,8 +676,9 @@ function dadNum(st){const x=st.left;if(st.s==='c'||st.s==='d')return [Math.floor
 const DAD_HOUSE='<svg viewBox="0 0 32 32"><path d="M3 16L16 4L29 16" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M7 16V28H25V16L16 8Z" fill="currentColor"/><path d="M13 28V19H19V28Z" fill="#fff"/></svg>';
 /* Same idea as the morning: builds once per stage, then only touches the digits, the sun and the car. */
 function dadPaint(el,st,p,w,dinner){const wk=w?w.t+w.p+w.s:'n';
-  if(el._sc!=='dad'+p.home+wk+dinner){el._sc='dad'+p.home+wk+dinner;el._am=el._a=el._b=null;el.dataset.w=w?w.t+' '+(w.p||'dry')+' '+w.s:'';
-    el.innerHTML=DAD_SCENE(w)+`<div class="top"><b>${dinner?'Tonight: '+dinner:''}</b><span class="clk"></span></div><div class="mid"></div><div class="hb"></div>`}
+  const esig='dad'+p.home+wk+dinner+(p.errand?p.errand.label+p.errand.at:'');
+  if(el._sc!==esig){el._sc=esig;el._am=el._a=el._b=null;el.dataset.w=w?w.t+' '+(w.p||'dry')+' '+w.s:'';
+    el.innerHTML=DAD_SCENE(w,p.errand)+`<div class="top"><b>${dinner?'Tonight: '+dinner:''}</b><span class="clk"></span></div><div class="mid"></div><div class="hb"></div>`}
   if(el._am!==st.s){el._am=st.s;el.dataset.s=st.s;el._a=el._b=null;
     const till='until Dad gets home'+(p.own?' at '+new Date(p.home).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(/ [AP]M/,''):''),num='<div class="num" role="timer"><span class="mn" style="display:flex"></span><span class="fr"></span></div>';
     el.querySelector('.mid').innerHTML=st.s==='home'?'<h1>Dad’s home!</h1>':st.s==='late'?'<h1>Running late!</h1><div class="say2 lt"></div>':num+`<div class="say2">${{a:till,b:till,c:'Dad’s almost home!',d:'Listen for the garage!'}[st.s]}</div>`;
@@ -683,7 +686,11 @@ function dadPaint(el,st,p,w,dinner){const wk=w?w.t+w.p+w.s:'n';
     if(st.party)dadParty(el)}
   let a='',b='';if(st.s==='late'){const n=Math.floor(st.late/AM_M);h=Math.floor(n/60),u=(x,w)=>x?x+' '+w+(x===1?'':'s'):'';a=n?[u(h,'hour'),u(n%60,'minute')].filter(Boolean).join(' ')+' late so far':'He should be here any minute'}else if(st.s!=='home')[a,b]=dadNum(st);
   if(el._a!==a||a===''){el._a=a;const m=el.querySelector('.mn'),l=el.querySelector('.lt');if(m){m.innerHTML=amDigits(a);el.style.setProperty('--n',a.length>5?186:st.s==='a'||st.s==='b'?212:(a.length>4?212:236+(10-st.left/AM_M)*1.6).toFixed(1))}if(l)l.textContent=a;
-    el.querySelector('[data-car]').setAttribute('transform',`translate(${(st.s==='home'?868:222+st.go*286).toFixed(1)} 455)`);
+    let cx,cy,csc;const nw=p.home-st.left;
+    if(st.s==='home'){cx=820;cy=455;csc=1}
+    else if(p.errand){const cvsAt=p.errand.at;if(nw<cvsAt){const f=Math.max(0,Math.min(1,(nw-p.start)/Math.max(1,cvsAt-p.start)));cx=248+f*216;cy=455-f*58;csc=1-f*.4}else{const f=Math.max(0,Math.min(1,(nw-cvsAt)/Math.max(1,p.home-cvsAt)));cx=464+f*226;cy=397+f*58;csc=.6+f*.4}}
+    else{cx=222+st.go*286;cy=455;csc=1}
+    el.querySelector('[data-car]').setAttribute('transform',`translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(${csc.toFixed(3)})`);
     el.querySelector('[data-sun]').setAttribute('transform',`translate(${(560+st.go*70).toFixed(1)} ${(96+st.go*250).toFixed(1)})`)}
   if(el._b!==b){el._b=b;const f=el.querySelector('.fr');if(f)f.innerHTML=amDigits(b)}}
 function dadParty(el){if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
