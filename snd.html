@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sound test</title><style>
+html,body{margin:0;height:100%;font-family:system-ui,sans-serif;background:#18202C;color:#fff;-webkit-user-select:none;user-select:none}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;box-sizing:border-box}
+h1{font-size:26px;margin:0 0 6px}p{margin:4px 0 22px;color:#9BA6B5;font-size:15px}
+button{font-size:30px;font-weight:700;padding:26px 40px;border:none;border-radius:18px;background:#3FC667;color:#0b2a16}
+button:active{background:#2fa553}#s{margin-top:18px;font-size:16px;color:#FFD23F;min-height:22px}
+.v{margin-top:10px;font-size:13px;color:#6b7686}
+</style></head><body>
+<h1>🔊 Speaker test</h1>
+<p>Turn the volume up, then tap the button.</p>
+<button id="b">Play chime</button>
+<div id="s"></div>
+<div class="v">If you hear nothing: press Volume&nbsp;Up a few times and tap again.</div>
+<script>
+let n=0;const S=document.getElementById('s');
+function chime(){try{
+  const C=window.AudioContext||window.webkitAudioContext,ac=new C();
+  if(ac.state==='suspended')ac.resume();
+  const notes=[[523.25,0],[659.25,.16],[783.99,.32]];
+  notes.forEach(([f,t])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
+    o.connect(g);g.connect(ac.destination);const s=ac.currentTime+t;
+    g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.35,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+.5);
+    o.start(s);o.stop(s+.55)});
+  n++;S.textContent='Played chime #'+n+' ✓';
+}catch(e){S.textContent='Error: '+e.message}}
+document.getElementById('b').addEventListener('click',chime);
+window.addEventListener('load',()=>{setTimeout(chime,400)});
+</script></body></html>
