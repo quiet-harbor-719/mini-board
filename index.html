@@ -223,17 +223,13 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 @keyframes ninjaBob{0%,100%{transform:translateY(0)}50%{transform:translateY(2.5px)}}
 .am .ninja{animation:ninjaBob 1.3s ease-in-out infinite}
 .am [data-kids] .n2 .ninja,.am [data-kids] .n2 .ninja .legs{animation-delay:-.65s}
-/* Don't-wake quiet screen — red: still sleeping, green: ok to wake */
-.am[data-q="wait"],.am[data-q="rest"]{--bg:#7E1230;--fg:#fff}
-.am[data-q="go"]{--bg:#2FA76A;--fg:#0E2A1E}
-.am[data-q="wait"] .hill,.am[data-q="rest"] .hill{fill:#5E1026}
-.am[data-q="wait"] .grass,.am[data-q="rest"] .grass{fill:#3E0B1A}
-.am[data-q="go"] .hill{fill:#46C77D}.am[data-q="go"] .grass{fill:#9BE6B8}
-.am[data-q="wait"] .stars,.am[data-q="rest"] .stars{opacity:1}
-.am[data-q] [data-sun]{opacity:0}.am[data-q="go"] [data-sun]{opacity:.9}
-.am[data-q="wait"] .cks,.am[data-q="rest"] .cks{display:none}
-.am[data-q="wait"] .kid,.am[data-q="rest"] .kid,.am[data-q="wait"] .la,.am[data-q="rest"] .la,.am[data-q="wait"] .lb,.am[data-q="rest"] .lb{animation:none}
-.am[data-q="wait"] .lb,.am[data-q="rest"] .lb{opacity:0}
+/* Don't-wake: secondary status pill + red/green frame, over the normal countdown */
+.am .wframe{position:absolute;inset:0;z-index:6;pointer-events:none;border:0 solid transparent;transition:border-color .5s}
+.am.w-red .wframe{border-width:calc(var(--u)*9);border-color:#C8102E}
+.am.w-green .wframe{border-width:calc(var(--u)*9);border-color:#2FA76A}
+.am .wbar{position:absolute;top:calc(var(--u)*13);left:50%;transform:translateX(-50%);z-index:8;font:700 calc(var(--u)*22)/1 var(--disp);letter-spacing:.01em;padding:calc(var(--u)*8) calc(var(--u)*17);border-radius:999px;white-space:nowrap;box-shadow:0 calc(var(--u)*3) calc(var(--u)*10) rgba(0,0,0,.28)}
+.am.w-red .wbar{background:#C8102E;color:#fff}
+.am.w-green .wbar{background:#2FA76A;color:#06281B}
 /* ---- Dad's drive home ---- */
 .am.dad[data-s="a"]{--bg:#A9DDF3;--fg:#18202C}.am.dad[data-s="b"]{--bg:#FFD23F;--fg:#18202C}.am.dad[data-s="c"]{--bg:#BFE255;--fg:#18202C}.am.dad[data-s="d"]{--bg:#3FC667;--fg:#18202C}
 .am.dad[data-s="late"]{--bg:#FF9F5A;--fg:#18202C}.am.dad[data-s="home"]{--bg:#2B3A8C;--fg:#fff}
@@ -290,7 +286,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 {
 /* Nothing personal is in this file. The board's content arrives in feed.json, encrypted;
    the key is made on the display from the code typed at setup and never leaves it. */
-const APP='984020808b',PREVIEW=null;
+const APP='a0595ea860',PREVIEW=null;
 let FACES=[],people=['',''],made=0,morning=null;
 const $=id=>document.getElementById(id),deck=$('deck');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -417,10 +413,10 @@ function amDay(d,now,off){
     return {kind:'easy',start,end:easy,leave:easy,later:(e.label||'Basketball')+' at '+new Date(bell).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}}
   return {kind:'easy',start,end:easy,leave:easy}}
 function amState(p,now){if(!p||now<p.start||now>=p.end)return null;
-  if(p.kind==='easy')return {s:0,easy:true,quiet:'rest',left:p.end-now,walk:0};
-  if(p.wake&&now<p.wake)return {s:1,quiet:'wait',left:p.wake-now,walk:0};
+  if(p.kind==='easy')return {s:new Date(now).getHours()*60+new Date(now).getMinutes()<390?0:7,easy:true,left:p.end-now,walk:0,wake:'rest',wleft:0};
   const L=p.leave-now,s=L>90*AM_M?0:L>60*AM_M?1:L>30*AM_M?2:L>15*AM_M?3:L>5*AM_M?4:L>0?5:6;
-  return {s,go:!!(p.wake&&s===2),left:s===6?Math.max(0,p.bell-now):L,rang:s===6&&now>=p.bell,walk:s===6?1:Math.max(0,1-L/AM_H)}}
+  const wake=p.wake?(now<p.wake?'sleep':L>30*AM_M?'ok':null):null;
+  return {s,left:s===6?Math.max(0,p.bell-now):L,rang:s===6&&now>=p.bell,walk:s===6?1:Math.max(0,1-L/AM_H),wake,wleft:p.wake&&now<p.wake?p.wake-now:0}}
 /* ---- weather ---- w: {t:'freeze'|'cold'|'cool'|'mild'|'hot', p:''|'rain'|'storm'|'snow'|'ice', s:'clear'|'cloud'|'fog', warm:true when it heats up later} */
 function amWeather(h,from,to){ /* h: Open-Meteo hourly, °F */
   const I=h.time.map((t,i)=>i).filter(i=>{const t=new Date(h.time[i]).getTime();return t>=from-36e5&&t<=to});if(!I.length)return null;
@@ -502,7 +498,7 @@ function amNum(st){const x=st.left;
   if(st.s<2){const m=Math.ceil(x/AM_M);return [Math.floor(m/60)+':'+p2(m%60),'']}
   if(st.s<4){const q=Math.ceil(x/1e3);return [Math.floor(q/3600)+':'+p2(Math.floor(q/60)%60)+':'+p2(q%60),'']}
   return [Math.floor(x/AM_M)+':'+p2(Math.floor(x/1e3)%60),'.'+p2(Math.floor(x/10)%100)]}
-function amText(st,p,d,done){if(st.quiet==='wait')return ['Shhh\u2026','until you can wake Mom &amp; Dad'];if(st.quiet==='rest'){const we=[0,6].includes(new Date(p.start).getDay());return [we?'It\u2019s the weekend':'Shhh\u2026','Let Mom &amp; Dad rest \ud83d\ude34'];}if(st.go)return ['You can wake<br>Mom &amp; Dad! \u2600\ufe0f','Good morning, '+d.kids+'!'];const go='until we leave for '+p.to,hi=`Good morning,<br>${d.kids}!`,W={school:['The bell rings in','The bell just rang'],camp:['Camp starts in','Camp has started'],ball:['The game starts in','Game time!']}[p.kind];
+function amText(st,p,d,done){const go='until we leave for '+p.to,hi=`Good morning,<br>${d.kids}!`,W={school:['The bell rings in','The bell just rang'],camp:['Camp starts in','Camp has started'],ball:['The game starts in','Game time!']}[p.kind];
   if(st.easy)return [hi,'Enjoy your morning!'+(p.later?'<br>'+p.later:'')];
   const cl={chess:'It’s chess day,',robot:'It’s robotics day,'}[p.club],top=p.kind==='camp'?`${d.kids},<br>camp day!`:cl?`${cl}<br>${d.kids}!`:hi,need=p.bar&&!done?'Breakfast and teeth first!':'Almost time to go!';
   return [[p.start>=p.leave-AM_H?'':top,go],[top,go],['',go],['',go],['',need],['',p.kind==='camp'?'Shoes on, ninjas!':p.kind==='ball'?'Shoes on! Grab your water!':p.club==='chess'?'Shoes, backpacks, chess set!':'Shoes on! Backpacks on!'],['Running late!',W[st.rang?1:0]]][st.s]}
@@ -515,7 +511,7 @@ function amTop(st,p,d){if(st.easy)return '';
   if(p.kind==='camp')return '<span class="tag camp">Octo Ninja Camp!</span>';
   if(p.club==='chess')return `<span class="tag">${st.s<2?'':'Chess day! '}Bring your chess set</span>`;
   if(p.club==='robot')return st.s<2?'Good morning!':'<span class="tag">Robotics day!</span>';
-  return st.s>1&&st.s<6&&!st.go?(new Date(p.leave).getHours()<12?'Good morning, ':'Game day, ')+d.kids+'!':''}
+  return st.s>1&&st.s<6?(new Date(p.leave).getHours()<12?'Good morning, ':'Game day, ')+d.kids+'!':''}
 /* The reward: a star flies out of the button, loops the sky and lands by the boy's name. When all four are done, fireworks. */
 function amStar(c,x,y,r,rot,face){c.save();c.translate(x,y);c.rotate(rot);c.beginPath();
   for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.5:r;c.lineTo(Math.cos(a)*q,Math.sin(a)*q)}
@@ -557,13 +553,13 @@ function amFly(el,i,from,all){
     if(cv._p.length||cv._s.length)cv._t=setTimeout(()=>step(performance.now()),16);else{cv._on=false;cv._t=null;cv.remove()}};
   cv._t=setTimeout(()=>step(performance.now()),16)}
 /* Builds once per stage, then only touches the digits, the sun and the boys. */
-function amPaint(el,st,p,d,ck,w){const wk=w?w.t+w.p+w.s+(w.warm?1:0):'';ck=ck||[];p.bar=new Date(p.start).getHours()<12;const done=ck.length>=4;const q=st.quiet||(st.go?'go':'');
-  const sig=wk+(done&&st.s===4?'d':'')+st.s+(st.rang?'r':'')+p.leave+p.kind+p.club+q;
-  if(el._am!==sig){const keep=el._sc===p.leave+p.kind+p.club+wk;el._am=sig;el.dataset.s=st.s;el.dataset.q=q;
-    if(!keep){el._sc=p.leave+p.kind+p.club+wk;el.dataset.w=w?w.t+' '+(w.p||'dry')+' '+w.s:'';el.innerHTML=AM_SCENE(p.kind,p.club,p.bar,w)+'<div class="top"><b></b><span class="clk"></span></div><div class="wear" role="img" aria-label="Wear today: '+amWearList(w).join(', ')+'">'+amWearList(w).map(k=>'<svg viewBox="0 0 32 32">'+AM_WEAR[k]+'</svg>').join('')+'</div><div class="mid"></div><div class="cks" role="group" aria-label="Morning checklist"></div>';el.classList.toggle('nb',!p.bar);el._ck=null}
+function amPaint(el,st,p,d,ck,w){const wk=w?w.t+w.p+w.s+(w.warm?1:0):'';ck=ck||[];p.bar=new Date(p.start).getHours()<12;const done=ck.length>=4;
+  const sig=wk+(done&&st.s===4?'d':'')+st.s+(st.rang?'r':'')+p.leave+p.kind+p.club;
+  if(el._am!==sig){const keep=el._sc===p.leave+p.kind+p.club+wk;el._am=sig;el.dataset.s=st.s;
+    if(!keep){el._sc=p.leave+p.kind+p.club+wk;el.dataset.w=w?w.t+' '+(w.p||'dry')+' '+w.s:'';el.innerHTML=AM_SCENE(p.kind,p.club,p.bar,w)+'<div class="top"><b></b><span class="clk"></span></div><div class="wear" role="img" aria-label="Wear today: '+amWearList(w).join(', ')+'">'+amWearList(w).map(k=>'<svg viewBox="0 0 32 32">'+AM_WEAR[k]+'</svg>').join('')+'</div><div class="mid"></div><div class="cks" role="group" aria-label="Morning checklist"></div><div class="wframe" aria-hidden="true"></div><div class="wbar" hidden></div>';el.classList.toggle('nb',!p.bar);el._ck=null}
     const [h,s]=amText(st,p,d,done),num='<div class="num" role="timer"><span class="mn" style="display:flex"></span><span class="fr"></span></div>',say=`<div class="say2">${s}</div>`;
     el.querySelector('.top b').innerHTML=amTop(st,p,d);
-    el.querySelector('.mid').innerHTML=(h?`<h1>${h}</h1>`:'')+((st.easy||st.go)?say:st.s===6?say+num:num+say);el._a=el._b=null}
+    el.querySelector('.mid').innerHTML=(h?`<h1>${h}</h1>`:'')+(st.easy?say:st.s===6?say+num:num+say);el._a=el._b=null}
   const cs=ck.slice().sort().join();if(p.bar&&el._ck!==cs){const f=document.activeElement,k=f&&f.dataset&&f.dataset.ck,q=el.querySelector('.cks'),had=el._ck;el._ck=cs;
     /* a star still in the air finds its new landing spot */
     const cv=el.querySelector('canvas.fx');q.innerHTML=amBar(d,ck);if(k){const z=q.querySelector('[data-ck="'+k+'"]');if(z)z.focus({preventScroll:true})}
@@ -577,6 +573,9 @@ function amPaint(el,st,p,d,ck,w){const wk=w?w.t+w.p+w.s+(w.warm?1:0):'';ck=ck||[
     const r=st.easy?(st.s===7?.55:0):st.s===0?0:Math.min(1,1-(st.s===6?0:st.left)/(90*AM_M));
     el.querySelector('[data-sun]').setAttribute('transform',`translate(${(300+r*330).toFixed(1)} ${(450-r*330).toFixed(1)})`)}
   if(m&&el._b!==b){el._b=b;el.querySelector('.fr').innerHTML=amDigits(b)}
+  /* Secondary "don't wake" status: a slim pill + a red/green frame, over the normal countdown. */
+  const wks=st.wake||'';el.classList.toggle('w-red',wks==='sleep'||wks==='rest');el.classList.toggle('w-green',wks==='ok');
+  const wb=el.querySelector('.wbar');if(wb){wb.hidden=!wks;if(wks){const mm=Math.max(0,Math.ceil((st.wleft||0)/AM_M)),cd=Math.floor(mm/60)+':'+p2(mm%60),tx=st.wake==='ok'?'\u2600\ufe0f You can wake Mom &amp; Dad!':st.wake==='rest'?'\ud83d\ude34 Let Mom &amp; Dad rest':'\ud83d\ude34 Let them sleep \u00b7 '+cd;if(wb._t!==tx){wb._t=tx;wb.innerHTML=tx}}}
   /* Safety net: a boy's earned star must never stay hidden. amFly hides it during the fly and reveals it on landing; if that animation stalls (some kiosk WebViews), reveal it anyway. */
   if(p.bar){const cvx=el.querySelector('canvas.fx'),nowp=(window.performance&&performance.now)?performance.now():Date.now(),live=!!(cvx&&cvx._on&&cvx._beat&&nowp-cvx._beat<500);
     [0,1].forEach(i=>{const svg=el.querySelector('.w'+i+' b svg');if(!svg||svg.style.visibility!=='hidden')return;if(!(live&&cvx._s&&cvx._s.some(s=>s.i===i&&!s.b&&s.t<1)))svg.style.visibility=''})}}
