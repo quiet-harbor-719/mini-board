@@ -214,13 +214,13 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 /* ---- Dad's drive home ---- */
 .am.dad[data-s="a"]{--bg:#A9DDF3;--fg:#18202C}.am.dad[data-s="b"]{--bg:#FFD23F;--fg:#18202C}.am.dad[data-s="c"]{--bg:#BFE255;--fg:#18202C}.am.dad[data-s="d"]{--bg:#3FC667;--fg:#18202C}
 .am.dad[data-s="late"]{--bg:#FF9F5A;--fg:#18202C}.am.dad[data-s="home"]{--bg:#2B3A8C;--fg:#fff}
-.dad[data-s="b"] .hill{fill:#A9C46A}.dad[data-s="c"] .hill{fill:#93CB45}.dad[data-s="c"] .grass{fill:#66AE3C}.dad[data-s="d"] .hill{fill:#6EDB88}.dad[data-s="d"] .grass{fill:#2F9A50}
+.dad[data-s="b"] .hill{fill:#A9C46A}.dad[data-s="c"] .hill{fill:#93CB45}.dad[data-s="c"] .grass{fill:#3C8237}.dad[data-s="d"] .hill{fill:#6EDB88}.dad[data-s="d"] .grass{fill:#1F7A40}
 .dad[data-s="late"] .hill{fill:#D97842}.dad[data-s="late"] .grass{fill:#7A6A3A}.dad[data-s="home"] .hill{fill:#3E4FA6}.dad[data-s="home"] .grass{fill:#2F7453}
-.am.dad .mid{padding-left:calc(var(--u)*92);padding-bottom:calc(var(--u)*150)}.am.dad .say2{font-size:calc(var(--u)*40);margin-top:calc(var(--u)*18)}
+.am.dad .mid{padding-left:calc(var(--u)*92);padding-bottom:calc(var(--u)*166)}.am.dad .say2{font-size:calc(var(--u)*40);margin-top:calc(var(--u)*18)}
 .am.dad[data-s="c"] .say2,.am.dad[data-s="d"] .say2{font-weight:700;margin-top:calc(var(--u)*12)}
 .am.dad h1{font-size:calc(var(--u)*118)}.am.dad[data-s="home"] h1{font-size:calc(var(--u)*140);animation:amBeat 1.4s infinite}.am.dad[data-s="d"] .num{animation:amBeat 2s infinite}
-.dad .hb{position:absolute;left:0;right:0;bottom:calc(var(--u)*9);display:flex;justify-content:center;z-index:6}
-.dad .hb button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*12);width:calc(var(--u)*480);height:calc(var(--u)*62);border-radius:calc(var(--u)*10);background:#fff;color:#18202C;font:700 calc(var(--u)*31)/1 var(--disp)}
+.dad .hb{position:absolute;left:0;right:0;bottom:calc(var(--u)*42);display:flex;justify-content:center;z-index:6}
+.dad .hb button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*12);width:calc(var(--u)*480);height:calc(var(--u)*50);border-radius:calc(var(--u)*10);background:#fff;color:#18202C;font:700 calc(var(--u)*29)/1 var(--disp)}
 .dad .hb button svg{width:calc(var(--u)*32);height:calc(var(--u)*32);color:#1E7F5C}.dad .hb button:focus-visible{outline:calc(var(--u)*4) solid #18202C;outline-offset:calc(var(--u)*-8)}
 .dad[data-s="home"] .hb button{width:calc(var(--u)*220);background:#1B2766;color:#fff;font-weight:600;font-size:calc(var(--u)*24)}
 .dad .fam,.dad .tl,.dad .beam{opacity:0;transition:opacity 1s}.dad[data-s="c"] .fam,.dad[data-s="d"] .fam,.dad[data-s="home"] .fam,.dad[data-s="late"] .tl{opacity:1}
@@ -233,6 +233,8 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 .dad[data-s="late"] .hotsun,.dad[data-s="home"] .hotsun,.dad[data-s="c"] .hotsun,.dad[data-s="d"] .hotsun{opacity:0}
 .dad[data-w*="snow"] .hb button,.dad[data-w*="ice"] .hb button{border:calc(var(--u)*3) solid #18202C}
 .dad .top b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(var(--u)*610);line-height:1.25}
+.dadf{padding:0;align-items:center;justify-content:center;background:#18202C;overflow:hidden}
+.dadf>.face{--u:var(--au,1px);flex:none;width:calc(var(--u)*960);height:calc(var(--u)*480);padding:calc(var(--u)*22) calc(var(--u)*36) 0}.tall .dadf .top{align-items:baseline}
 #amw{position:absolute;top:0;left:0;right:0;bottom:0;z-index:10;background:#18202C;display:flex;align-items:center;justify-content:center;touch-action:none}
 #am{--u:var(--au,1px);flex:none;width:calc(var(--u)*960);height:calc(var(--u)*480);padding:calc(var(--u)*22) calc(var(--u)*36) 0}
 .tall #am .top{align-items:baseline}
@@ -265,7 +267,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 {
 /* Nothing personal is in this file. The board's content arrives in feed.json, encrypted;
    the key is made on the display from the code typed at setup and never leaves it. */
-const APP='150360596d',PREVIEW=null;
+const APP='2007d1ab6c',PREVIEW=null;
 let FACES=[],people=['',''],made=0,morning=null;
 const $=id=>document.getElementById(id),deck=$('deck');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -333,7 +335,9 @@ snow(d){
     pic=`<svg class="curve" viewBox="0 0 580 292" role="img" aria-label="Water in the snowpack: ${now.t.toFixed(1)} inches now, against a normal of ${now.n.toFixed(1)}. Normal by the trip is ${tn.toFixed(1)} inches."><path d="${f(c,'n')}L570 264H0Z" fill="#26347A"/><rect x="${tx}" y="18" width="${tw}" height="246" fill="#F2B64E"/><path d="${f(c,'n')}" fill="none" stroke="#9DB0F5" stroke-width="4" stroke-linejoin="round"/><path d="${f(c,'l')}" fill="none" stroke="#FF8A98" stroke-width="4" stroke-linejoin="round"/><path d="M0 264H570" stroke="#9DB0F5" stroke-width="2"/><path d="${f(c.filter(p=>p.t!=null),'t')}" fill="none" stroke="#7DEBFF" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(now.d)}" cy="${Y(now.t)}" r="9" fill="#fff"/><circle cx="${tx}" cy="${Y(tn)}" r="7" fill="#fff"/><g class="lab"><text x="${Math.max(X(now.d)+4,112)}" y="${Y(Math.max(now.n,now.t))-20}" text-anchor="end" fill="#7DEBFF" class="hi">${now.t.toFixed(1)}″ now</text>${num(d.trip)>num(now.d)+30?`<text x="${tx-14}" y="${Y(tn)-14}" text-anchor="end" fill="#fff">${tn.toFixed(1)}″ is normal</text>`:''}<text x="${tx+tw/2}" y="11" text-anchor="middle" fill="#F2B64E">Trip</text><text x="${X(pk.d)+6}" y="${Y(pk.n)-12}" text-anchor="middle" fill="#C3CEFA">Normal</text><text x="${X(lo.d)}" y="${Y(lo.l)+27}" text-anchor="middle" fill="#FF8A98">Last winter</text>${ms.map(([k,m])=>`<text x="${X(k)}" y="286" fill="#C3CEFA">${m}</text>`).join('')}</g></svg>`}
   return `<div class="main"><div><div class="big">${int(d.pct)}<small>%</small></div><p class="say">of normal snowpack${vs}. The ski trip is <b>${days(till(d.trip))}</b> away.</p></div><div>${pic}<div class="facts"><span><b>${int(d.depth)}″</b> at the summit</span><span><b>${int(d.new7)}″</b> new this week</span><span><b>${Math.round(100*d.runs/d.runsAll)}%</b> of runs open</span></div></div></div>`}
 };
-const shown=()=>FACES.filter(f=>draw[f.kind]&&!(f.kind==='trip'&&num(data[f.id].end)<today()));function schoolOff(){const d=(FACES.find(f=>f.kind==='ops')||{}).data||{},n=slot().day+ahead,w=nd(n).getUTCDay(),o=w%6&&(d.noSchool||[]).find(r=>num(r.start)<=n&&n<=num(r.end||r.start));return o?`<span class="chip">No school · ${esc(o.name)}</span>`:''}
+const DADF={id:'dadf',kind:'dad',c:'dadf',dot:'#fff',name:'Dad’s drive home'};let dadUp=false,dadIn=false,curId='';
+const rest=()=>dadUp&&dadIn?1:0;
+const shown=()=>(dadUp&&FACES.length?[DADF]:[]).concat(FACES.filter(f=>draw[f.kind]&&!(f.kind==='trip'&&num(data[f.id].end)<today())));function schoolOff(){const d=(FACES.find(f=>f.kind==='ops')||{}).data||{},n=slot().day+ahead,w=nd(n).getUTCDay(),o=w%6&&(d.noSchool||[]).find(r=>num(r.start)<=n&&n<=num(r.end||r.start));return o?`<span class="chip">No school · ${esc(o.name)}</span>`:''}
 /* Shrink the lists a little if a busy day or a long recipe name won't fit. */
 function fit(){const m=document.querySelector('.ops .main');if(!m||!m.clientHeight)return;
   const over=e=>{const l=e.matches('ul:nth-last-of-type(-n+2)')&&e.lastElementChild;return e.scrollHeight>e.clientHeight+1||l&&l.offsetTop+l.offsetHeight>e.offsetTop+e.offsetHeight-5};
@@ -350,16 +354,18 @@ function render(){
   const F=shown();$('wait').hidden=F.length>0||!$('setup').hidden;$('bar').hidden=!F.length;
   const s=F.map(f=>f.id).join();
   if(s!==sig){sig=s;deck.innerHTML=F.map(f=>`<section class="face ${f.c}" id="f-${f.id}" aria-label="${esc(f.name)}"></section>`).join('');
-    $('dots').innerHTML=F.map((f,i)=>`<button data-go="${i}" aria-label="${esc(f.name)}"><i></i></button>`).join('')}
-  F.forEach(f=>{const e=$('f-'+f.id),h=html(f);if(e._h!==h){const a=document.activeElement,q=e.contains(a)&&(a.dataset.day?`.week [data-day="${a.dataset.day}"]`:'');e.innerHTML=e._h=h;if(q){const z=e.querySelector(q);if(z)z.focus({preventScroll:true})}}});
+    $('dots').innerHTML=F.map((f,i)=>`<button data-go="${i}" aria-label="${esc(f.name)}"><i></i></button>`).join('');
+    /* A screen came or went: stay on the one that was showing. */
+    if(dadUp)$('f-dadf').innerHTML='<div class="face am dad" id="dad"></div>';deck.scrollTo({left:Math.max(0,F.findIndex(f=>f.id===curId))*deck.clientWidth,behavior:'auto'})}
+  F.forEach(f=>{if(f.kind==='dad')return;const e=$('f-'+f.id),h=html(f);if(e._h!==h){const a=document.activeElement,q=e.contains(a)&&(a.dataset.day?`.week [data-day="${a.dataset.day}"]`:'');e.innerHTML=e._h=h;if(q){const z=e.querySelector(q);if(z)z.focus({preventScroll:true})}}});
   const old=made&&Date.now()-made>1728e5;$('stat').textContent=old&&!PREVIEW?'Last updated '+MO[new Date(made).getMonth()]+' '+new Date(made).getDate():'';  clock();fit();mark()}
 function mark(){const F=shown();if(!F.length)return;cur=Math.max(0,Math.min(F.length-1,Math.round(deck.scrollLeft/(deck.clientWidth||1))));
-  document.body.style.setProperty('--dot',F[cur].dot);
+  document.body.style.setProperty('--dot',F[cur].dot);curId=F[cur].id;
   document.querySelectorAll('#dots button').forEach((b,i)=>i===cur?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))}
 function go(i,jump){const n=shown().length;if(!n)return;deck.scrollTo({left:((i+n)%n)*deck.clientWidth,behavior:jump?'auto':'smooth'})}
 function size(){const k=cur,w=innerWidth,h=innerHeight,tall=w/h<1.15;document.body.classList.toggle('tall',tall);
   document.documentElement.style.setProperty('--u',(tall?Math.min(w/560,h/860):Math.min(w/960,h/480))+'px');fit();go(k,true)}
-let idle;function poke(){clearTimeout(idle);idle=setTimeout(()=>{ahead=0;menu=false;render();go(0)},18e4)}
+let idle;function poke(){clearTimeout(idle);idle=setTimeout(()=>{ahead=0;menu=false;render();go(rest())},dadUp&&!dadIn?12e4:18e4)}
 deck.addEventListener('scroll',mark,{passive:true});
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
   if(t.dataset.day){ahead=+t.dataset.day;menu=false;render()}
@@ -533,14 +539,15 @@ function amPaint(el,st,p,d,ck,w){const wk=w?w.t+w.p+w.s+(w.warm?1:0):'';ck=ck||[
     el.querySelector('[data-sun]').setAttribute('transform',`translate(${(300+r*330).toFixed(1)} ${(450-r*330).toFixed(1)})`)}
   if(m&&el._b!==b){el._b=b;el.querySelector('.fr').innerHTML=amDigits(b)}}
 /* ---- the afternoon countdown: how long until Dad gets home ----
-   c: {from, home, until, off: [dates]}, times as HH:MM. Weekdays only. */
+   c: {from, home, until, off: [dates], days: {date: a different time, or 'off'}}, times as HH:MM. Weekdays, plus any day listed. */
 function dadDay(c,now){if(!c)return null;const t=new Date(now),at=s=>{const p=s.split(':');return new Date(t.getFullYear(),t.getMonth(),t.getDate(),+p[0],+p[1]).getTime()};
-  const key=t.getFullYear()+'-'+p2(t.getMonth()+1)+'-'+p2(t.getDate());if(!(t.getDay()%6)||(c.off||[]).includes(key))return null;
-  return {start:at(c.from),home:at(c.home),end:at(c.until)}}
+  const key=t.getFullYear()+'-'+p2(t.getMonth()+1)+'-'+p2(t.getDate());/* What he said himself comes first, then his planned days off. */
+  const own=(c.days||{})[key]||((c.off||[]).includes(key)?'off':'');if(own==='off'||!own&&!(t.getDay()%6))return null;
+  const home=at(own||c.home);return {start:Math.min(at(c.from),home-AM_H),home,end:at(c.until),own:!!own&&own!==c.home}}
 /* here: the moment somebody tapped the button today, or 0. */
-const DAD_PARTY=12e3;
+const DAD_PARTY=8e3;
 function dadState(p,now,here){if(!p||now<p.start||now>=p.end)return null;
-  if(here)return now-here<DAD_PARTY?{s:'home',left:0,go:1}:null;
+  if(here)return {s:'home',left:0,go:1,party:now-here<DAD_PARTY};
   const L=p.home-now;return {s:L>60*AM_M?'a':L>15*AM_M?'b':L>5*AM_M?'c':L>0?'d':'late',left:Math.max(0,L),late:Math.max(0,-L),go:Math.min(1,1-L/(p.home-p.start))}}
 const DAD_TOWER='<g transform="scale(.372) translate(-318 -858)">'
 +'<path d="M196 858V600H312V858Z" fill="#8C5A46"/><path d="M212 616V858M236 616V858M260 616V858M284 616V858" stroke="#6E4536" stroke-width="8"/>'
@@ -570,7 +577,7 @@ function dadGround(w){const g=amGround(w);if(!w)return '';if(w.p==='snow'||w.p==
 const dadKid=(c,k,w)=>amKid(0,1,c,k,w).replace(/<rect x="-\d+" y="-32" width="15"[^>]*>/,'');
 const DAD_SCENE=w=>{const wet=w&&(w.p==='rain'||w.p==='storm');return `<svg class="scene" viewBox="0 0 960 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 ${amSky(w).replace('translate(842 150)','translate(884 132) scale(.88)')}<g data-sun><circle r="46" fill="#FFF0B8"/></g>
-<g transform="translate(0 -54)"><path class="hill" d="M0 372C150 350 290 382 430 360C600 332 780 340 960 352V480H0Z"/><path class="grass" d="M0 412C260 398 620 398 960 408V560H0Z"/>
+<g transform="translate(0 -68)"><path class="hill" d="M0 372C150 350 290 382 430 360C600 332 780 340 960 352V480H0Z"/><path class="grass" d="M0 412C260 398 620 398 960 408V560H0Z"/>
 <path d="M0 447H960" stroke="#59636F" stroke-width="24"/><path d="M0 448H960" stroke="#fff" stroke-width="2.5" stroke-dasharray="26 20"/>
 <g transform="translate(46 438)">${DAD_TOWER}</g><g transform="translate(722 438)">${AM_HOUSE}</g>${dadGround(w)}${DAD_LIGHT}
 <g class="fam" transform="translate(0 416)"><g transform="translate(${wet?718:704} 0) scale(-.85 .85)">${dadKid('#1E7F5C','#F2B64E',w)}</g><g transform="translate(${wet?768:746} 0) scale(-.85 .85)">${dadKid('#C8102E','#2B4C7E',w)}</g></g>
@@ -581,15 +588,15 @@ function dadNum(st){const x=st.left;if(st.s==='c'||st.s==='d')return [Math.floor
 const DAD_HOUSE='<svg viewBox="0 0 32 32"><path d="M3 16L16 4L29 16" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M7 16V28H25V16L16 8Z" fill="currentColor"/><path d="M13 28V19H19V28Z" fill="#fff"/></svg>';
 /* Same idea as the morning: builds once per stage, then only touches the digits, the sun and the car. */
 function dadPaint(el,st,p,w,dinner){const wk=w?w.t+w.p+w.s:'n';
-  if(el._sc!=='dad'+p.home+wk+dinner){el._sc='dad'+p.home+wk+dinner;el._am=el._a=el._b=null;el.classList.add('dad');el.classList.remove('nb');el.dataset.w=w?w.t+' '+(w.p||'dry')+' '+w.s:'';
+  if(el._sc!=='dad'+p.home+wk+dinner){el._sc='dad'+p.home+wk+dinner;el._am=el._a=el._b=null;el.dataset.w=w?w.t+' '+(w.p||'dry')+' '+w.s:'';
     el.innerHTML=DAD_SCENE(w)+`<div class="top"><b>${dinner?'Tonight: '+dinner:''}</b><span class="clk"></span></div><div class="mid"></div><div class="hb"></div>`}
   if(el._am!==st.s){el._am=st.s;el.dataset.s=st.s;el._a=el._b=null;
-    const num='<div class="num" role="timer"><span class="mn" style="display:flex"></span><span class="fr"></span></div>';
-    el.querySelector('.mid').innerHTML=st.s==='home'?'<h1>Dad’s home!</h1>':st.s==='late'?'<h1>Running late!</h1><div class="say2 lt"></div>':num+`<div class="say2">${{a:'until Dad gets home',b:'until Dad gets home',c:'Dad’s almost home!',d:'Listen for the garage!'}[st.s]}</div>`;
-    el.querySelector('.hb').innerHTML=st.s==='home'?'<button data-dad="no">Oops, not yet</button>':`<button data-dad="yes">${DAD_HOUSE}Tap when Dad gets home</button>`;
-    if(st.s==='home')dadParty(el)}
+    const till='until Dad gets home'+(p.own?' at '+new Date(p.home).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(/ [AP]M/,''):''),num='<div class="num" role="timer"><span class="mn" style="display:flex"></span><span class="fr"></span></div>';
+    el.querySelector('.mid').innerHTML=st.s==='home'?'<h1>Dad’s home!</h1>':st.s==='late'?'<h1>Running late!</h1><div class="say2 lt"></div>':num+`<div class="say2">${{a:till,b:till,c:'Dad’s almost home!',d:'Listen for the garage!'}[st.s]}</div>`;
+    el.querySelector('.hb').innerHTML=st.s==='home'?'<button data-dad="no">Not home yet</button>':`<button data-dad="yes">${DAD_HOUSE}Tap when Dad gets home</button>`;
+    if(st.party)dadParty(el)}
   let a='',b='';if(st.s==='late'){const n=Math.floor(st.late/AM_M);h=Math.floor(n/60),u=(x,w)=>x?x+' '+w+(x===1?'':'s'):'';a=n?[u(h,'hour'),u(n%60,'minute')].filter(Boolean).join(' ')+' late so far':'He should be here any minute'}else if(st.s!=='home')[a,b]=dadNum(st);
-  if(el._a!==a||a===''){el._a=a;const m=el.querySelector('.mn'),l=el.querySelector('.lt');if(m){m.innerHTML=amDigits(a);el.style.setProperty('--n',a.length>5?192:st.s==='a'||st.s==='b'?224:(a.length>4?222:250+(10-st.left/AM_M)*1.6).toFixed(1))}if(l)l.textContent=a;
+  if(el._a!==a||a===''){el._a=a;const m=el.querySelector('.mn'),l=el.querySelector('.lt');if(m){m.innerHTML=amDigits(a);el.style.setProperty('--n',a.length>5?186:st.s==='a'||st.s==='b'?212:(a.length>4?212:236+(10-st.left/AM_M)*1.6).toFixed(1))}if(l)l.textContent=a;
     el.querySelector('[data-car]').setAttribute('transform',`translate(${(st.s==='home'?868:222+st.go*286).toFixed(1)} 455)`);
     el.querySelector('[data-sun]').setAttribute('transform',`translate(${(560+st.go*70).toFixed(1)} ${(96+st.go*250).toFixed(1)})`)}
   if(el._b!==b){el._b=b;const f=el.querySelector('.fr');if(f)f.innerHTML=amDigits(b)}}
@@ -601,8 +608,7 @@ function dadParty(el){if(window.matchMedia&&matchMedia('(prefers-reduced-motion:
     P=P.filter(p=>(p.l+=dt)<p.m);P.forEach(p=>{p.vy+=190*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.w*dt;c.globalAlpha=1-p.l/p.m;c.fillStyle=p.c;amStar(c,p.x,p.y,p.r,p.a)});c.globalAlpha=1;
     if(t<9||P.length)requestAnimationFrame(step);else cv.remove()};requestAnimationFrame(step)}
 /* ---- the countdown takes over the screen in the morning, then hands it back ---- */
-/* Swiped aside, the morning countdown returns after 20 quiet seconds; Dad's drive home after 2 quiet minutes. */
-const AM_BACK=2e4,DAD_BACK=12e4;let amAway=0,amHold=AM_BACK,dadOn=false,amT=0,amWx=null,amWxKey='',amBusy=false;
+const AM_BACK=2e4;let amAway=0,amT=0,amWx=null,amWxKey='',amBusy=false;
 const amDayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 /* Checks are kept on this display only, and start fresh every day. */
 function amCk(v){const k=amDayKey(Date.now());if(v)return ls('mb.ck',JSON.stringify({k,v}));try{const o=JSON.parse(ls('mb.ck')||'null');return o&&o.k===k?o.v:[]}catch(e){return []}}
@@ -620,15 +626,23 @@ let dadWx=null,dadWxKey='';
 function dadWeather(p,now){const raw=ls('mb.wx'),key=p.home+'|'+Math.floor(now/6e5)+(raw||'').slice(0,20);if(key===dadWxKey)return dadWx;dadWxKey=key;dadWx=null;
   try{const o=JSON.parse(raw||'null');if(o&&now-o.at<216e5)dadWx=amWeather(o.h,now,Math.max(now,p.home)+AM_H)}catch(e){}return dadWx}
 function dadDinner(){const n=new Date(),k=n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate()),m=((FACES.find(f=>f.kind==='ops')||{data:{}}).data.meals||[]).find(x=>x.date===k&&x.kind==='plan'&&(x.label||'Dinner')==='Dinner');return m?esc(m.title):''}
+/* Dad's drive home is a screen of its own, left of Household Ops, from the afternoon until 8. Until he is home it is where the board rests. */
+let dadBoot=true,dadSlide=false,dadLast=0,dadWait=1e3;
+['pointerdown','touchstart','keydown'].forEach(k=>addEventListener(k,()=>dadLast=Date.now(),{passive:true,capture:true}));
+function dadStep(now){const p=FACES.length?dadDay(morning&&morning.dad,now):null,here=dadHere(),up=!!p&&now>=p.start&&now<p.end;dadIn=up&&!!here;
+  if(p&&now>p.start-36e5&&now<p.end)amForecast();
+  if(up!==dadUp){dadUp=up;render();if(up&&now-dadLast>12e4)go(rest(),dadBoot)}
+  if(FACES.length)dadBoot=false;
+  const el=up&&$('dad');if(!el||document.hidden)return 1e3;
+  if(dadSlide&&(cur!==0||!here))dadSlide=false;else if(dadSlide&&now-here>=DAD_PARTY){dadSlide=false;go(1)}
+  const st=dadState(p,now,here);dadPaint(el,st,p,dadWeather(p,now),dadDinner());const c=el.querySelector('.clk');if(c&&!c.firstChild)clock();
+  return cur!==0?500:st.s==='c'||st.s==='d'?33:200}
+document.addEventListener('click',e=>{const h=e.target.closest('[data-dad]');if(!h)return;const y=h.dataset.dad==='yes';dadHere(y?Date.now():0);dadIn=dadSlide=y;poke();amTick()});
 function amTick(){clearTimeout(amT);const now=Date.now();let wait=1e3,st=null;
   if(morning&&!document.hidden){const p=amDay(morning,now,amOff);st=now<amAway?null:amState(p,now);
     if(p&&now>p.start-36e5&&now<p.end)amForecast();
-    if(st){const el=$('am');el.classList.remove('dad');$('amw').hidden=false;amPaint(el,st,p,morning,p.start&&new Date(p.start).getHours()<12?amCk():[],amWeatherNow(p,now));const c=el.querySelector('.clk');if(c&&!c.firstChild)clock();wait=st.s>=4&&st.s<7?33:200}}
-  dadOn=false;
-  if(!st&&morning&&morning.dad&&!document.hidden&&FACES.length&&now>=amAway){const p=dadDay(morning.dad,now);
-    if(p&&now>p.start-36e5&&now<p.end)amForecast();
-    st=dadState(p,now,dadHere());
-    if(st){dadOn=true;const el=$('am');$('amw').hidden=false;dadPaint(el,st,p,dadWeather(p,now),dadDinner());const c=el.querySelector('.clk');if(c&&!c.firstChild)clock();wait=st.s==='c'||st.s==='d'?33:200}}
+    if(st){const el=$('am');$('amw').hidden=false;amPaint(el,st,p,morning,p.start&&new Date(p.start).getHours()<12?amCk():[],amWeatherNow(p,now));const c=el.querySelector('.clk');if(c&&!c.firstChild)clock();wait=st.s>=4&&st.s<7?33:200}}
+  dadWait=dadStep(now);if(!st)wait=dadWait;
   if(!st)$('amw').hidden=true;
   niteTick(now,!!st);
   amT=setTimeout(amTick,wait)}
@@ -644,15 +658,15 @@ function niteTick(now,busy){const night=!busy&&FACES.length>0&&$('setup').hidden
   if(!niteDraw){niteDraw='1';e.innerHTML=AM_SCENE('easy','',false,null)+'<div class="mid"><div class="nt"></div><div class="nd"></div><div class="nx"></div></div>'}
   const d=new Date(now),t=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(/ [AP]M/,''),k=t+d.getDate()+niteNext(now);if(k===niteText)return;niteText=k;
   e.querySelector('.nt').textContent=t;e.querySelector('.nd').textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});e.querySelector('.nx').innerHTML=niteNext(now)}
-$('nite').addEventListener('click',()=>{amHold=AM_BACK;amAway=Date.now()+AM_BACK;ahead=0;menu=false;render();go(0,true);amTick()});
+$('nite').addEventListener('click',()=>{amAway=Date.now()+AM_BACK;ahead=0;menu=false;render();go(rest(),true);amTick()});
 function amSize(){document.documentElement.style.setProperty('--au',Math.min(innerWidth/960,innerHeight/480)+'px')}
 addEventListener('resize',amSize);amSize();
-$('am').addEventListener('click',e=>{const h=e.target.closest('[data-dad]');if(h){dadHere(h.dataset.dad==='yes'?Date.now():0);ahead=0;menu=false;render();go(0,true);amTick();return}const b=e.target.closest('[data-ck]');if(!b)return;const k=b.dataset.ck,v=amCk();amCk(v.includes(k)?v.filter(x=>x!==k):v.concat(k));amTick()});
-/* Swipe the countdown aside to use the board; it comes back by itself. */
-function amAside(){amHold=dadOn?DAD_BACK:AM_BACK;amAway=Date.now()+amHold;amTick()}
+$('am').addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;const k=b.dataset.ck,v=amCk();amCk(v.includes(k)?v.filter(x=>x!==k):v.concat(k));amTick()});
+/* Swipe the countdown aside to use the board; it comes back after 20 quiet seconds. */
+function amAside(){amAway=Date.now()+AM_BACK;amTick()}
 let amX=null;$('amw').addEventListener('pointerdown',e=>{amX=[e.clientX,e.clientY]});
 addEventListener('pointerup',e=>{if(!amX)return;const dx=e.clientX-amX[0],dy=e.clientY-amX[1];amX=null;if(Math.abs(dx)>innerWidth*.12&&Math.abs(dx)>2*Math.abs(dy)){amAside()}});
-['pointerdown','touchstart','scroll'].forEach(k=>addEventListener(k,()=>{if(amAway>Date.now())amAway=Date.now()+amHold},{passive:true,capture:true}));
+['pointerdown','touchstart','scroll'].forEach(k=>addEventListener(k,()=>{if(amAway>Date.now())amAway=Date.now()+AM_BACK},{passive:true,capture:true}));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('amw').hidden){amAside()}});
 document.addEventListener('visibilitychange',amTick);amTick();
 
