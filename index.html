@@ -268,6 +268,13 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 @keyframes gusLegB{0%,100%{transform:rotate(-20deg)}50%{transform:rotate(20deg)}}
 
 .gusrunning .pup{visibility:hidden}
+
+/* Gus circling the cul-de-sac (motion path set inline per face) */
+.gusrun{offset-rotate:0deg;animation:gusLoop 9s linear forwards;will-change:offset-distance}
+@keyframes gusLoop{from{offset-distance:0%}to{offset-distance:100%}}
+.gusrun .leg,.gusrun .leg2{transform-box:fill-box;transform-origin:center top}
+.gusrun .leg{animation:gusLegA .19s linear infinite}
+.gusrun .leg2{animation:gusLegB .19s linear infinite}
 /* ---- Dad's drive home ---- */
 .am.dad[data-s="a"]{--bg:#A9DDF3;--fg:#18202C}.am.dad[data-s="b"]{--bg:#FFD23F;--fg:#18202C}.am.dad[data-s="c"]{--bg:#BFE255;--fg:#18202C}.am.dad[data-s="d"]{--bg:#3FC667;--fg:#18202C}
 .am.dad[data-s="late"]{--bg:#FF9F5A;--fg:#18202C}.am.dad[data-s="home"]{--bg:#2B3A8C;--fg:#fff}
@@ -277,8 +284,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 .am.dad[data-s="c"] .say2,.am.dad[data-s="d"] .say2{font-weight:700;margin-top:calc(var(--u)*12)}
 .am.dad h1{font-size:calc(var(--u)*118)}.am.dad[data-s="home"] h1{font-size:calc(var(--u)*140);animation:amBeat 1.4s infinite}.am.dad[data-s="d"] .num{animation:amBeat 2s infinite}
 .dad .hb{position:absolute;left:0;right:0;bottom:calc(var(--u)*98);display:flex;justify-content:center;z-index:6}
-.dad[data-errand="1"] .hb{bottom:calc(var(--u)*40)}
-.dad .hb button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*10);width:calc(var(--u)*392);height:calc(var(--u)*48);border-radius:calc(var(--u)*10);background:#fff;color:#18202C;font:700 calc(var(--u)*25)/1 var(--disp)}
+.dad .hb button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*9);width:calc(var(--u)*338);height:calc(var(--u)*46);border-radius:calc(var(--u)*10);background:#fff;color:#18202C;font:700 calc(var(--u)*23)/1 var(--disp)}
 .dad .hb button svg{width:calc(var(--u)*32);height:calc(var(--u)*32);color:#1E7F5C}.dad .hb button:focus-visible{outline:calc(var(--u)*4) solid #18202C;outline-offset:calc(var(--u)*-8)}
 .dad[data-s="home"] .hb button{width:calc(var(--u)*220);background:#1B2766;color:#fff;font-weight:600;font-size:calc(var(--u)*24)}
 .dad .fam,.dad .tl,.dad .beam{opacity:0;transition:opacity 1s}.dad[data-s="c"] .fam,.dad[data-s="d"] .fam,.dad[data-s="home"] .fam,.dad[data-s="late"] .tl{opacity:1}
@@ -294,7 +300,6 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 .dadf{padding:0;align-items:center;justify-content:center;background:#18202C;overflow:hidden}
 .dadf>.face{--u:var(--au,1px);flex:none;width:calc(var(--u)*960);height:calc(var(--u)*480);padding:calc(var(--u)*22) calc(var(--u)*36) 0}.tall .dadf .top{align-items:baseline}
 
-.am.dad[data-errand="1"] .mid{padding-bottom:calc(var(--u)*272)}
 /* Dusk readability: warm pale text + soft shadow on the dark evening sky */
 .am.dad .mid h1,.am.dad .num,.am.dad .say2,.am.dad .top b,.am.dad .clk{text-shadow:0 calc(var(--u)*2) calc(var(--u)*7) rgba(8,12,24,.55)}
 .am.dad .dstars circle{opacity:0;transition:opacity 2s}.am.dad[data-s="c"] .dstars circle,.am.dad[data-s="d"] .dstars circle,.am.dad[data-s="late"] .dstars circle,.am.dad[data-s="home"] .dstars circle{opacity:.9}
@@ -330,7 +335,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 {
 /* Nothing personal is in this file. The board's content arrives in feed.json, encrypted;
    the key is made on the display from the code typed at setup and never leaves it. */
-const APP='757b9187b9',PREVIEW=null;
+const APP='74eafa1542',PREVIEW=null;
 let FACES=[],people=['',''],made=0,morning=null;
 const $=id=>document.getElementById(id),deck=$('deck');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -652,7 +657,7 @@ function amPaint(el,st,p,d,ck,w){const wk=w?w.t+w.p+w.s+(w.warm?1:0):'';ck=ck||[
     const r=st.easy?(st.s===7?.55:0):st.s===0?0:Math.min(1,1-(st.s===6?0:st.left)/(90*AM_M));
     el.querySelector('[data-sun]').setAttribute('transform',`translate(${(300+r*330).toFixed(1)} ${(450-r*330).toFixed(1)})`)}
   if(m&&el._b!==b){el._b=b;el.querySelector('.fr').innerHTML=amDigits(b)}
-  gusTick(el);
+  el.dataset.loop=(p.kind==='school'&&!p.club&&!p.holiday)?('104 '+(452-(p.bar?54:0))+' 160 29'):'';gusTick(el);
   /* Secondary "don't wake" status: a slim pill + a red/green frame, over the normal countdown. */
   const wks=st.wake||'';el.classList.toggle('w-red',wks==='sleep'||wks==='rest');el.classList.toggle('w-green',wks==='ok');
   const wb=el.querySelector('.wbar');if(wb){wb.hidden=!wks;if(wks){const mm=Math.max(0,Math.ceil((st.wleft||0)/AM_M)),cd=Math.floor(mm/60)+':'+p2(mm%60),tx=st.wake==='ok'?'\u2600\ufe0f You can wake Mom &amp; Dad!':st.wake==='rest'?'\ud83d\ude34 Let Mom &amp; Dad rest':'\ud83d\ude34 Let Mom &amp; Dad sleep \u00b7 '+cd;if(wb._t!==tx){wb._t=tx;wb.innerHTML=tx}}}
@@ -696,7 +701,12 @@ const DAD_LIGHT='<g class="tl" transform="translate(604 436) scale(.6)"><path d=
 function dadGround(w){const g=amGround(w);if(!w)return '';if(w.p==='snow'||w.p==='ice')return g.replace(/<g class="sch"[\s\S]*?<\/g>/,'').replace(/translate\(2 438\)/g,'translate(722 438)');return g}
 /* The boys, without their school backpacks. */
 const dadKid=(c,k,w)=>amKid(0,1,c,k,w).replace(/<rect x="-\d+" y="-32" width="15"[^>]*>/,'');
-const DAD_ERRAND=label=>{const cvs=(label||'').toUpperCase()==='CVS';return `<g transform="translate(350 398) scale(.74)"><rect x="30" y="-98" width="92" height="98" fill="#6E4A33"/><rect x="30" y="-98" width="92" height="7" fill="#573826"/><rect x="34" y="-56" width="84" height="54" fill="#33414C"/><rect x="34" y="-56" width="84" height="11" fill="#7FA6BE" opacity=".45"/><g stroke="#53636F" stroke-width="1.4">`+[46,58,70,82,94,106].map(x=>`<path d="M${x}-56V-2"/>`).join('')+`<path d="M34-30H118"/></g><rect x="2" y="-100" width="30" height="100" fill="#E4DCCB"/><rect x="0" y="-108" width="34" height="10" fill="#EFE9DB"/><rect x="118" y="-100" width="30" height="100" fill="#D8CFBB"/><rect x="116" y="-108" width="34" height="10" fill="#E4DCCB"/><rect x="36" y="-88" width="80" height="19" rx="2" fill="#fff"/>`+(cvs?`<path d="M44-76C41-79 38-81 38-84A2.4 2.4 0 0 1 44-85A2.4 2.4 0 0 1 50-84C50-81 47-79 44-76Z" fill="#C8102E"/><text x="52" y="-72" font-family="Barlow Condensed,Arial,sans-serif" font-weight="700" font-size="16" fill="#C8102E">CVS</text><text x="77" y="-72" font-family="Barlow Condensed,Arial,sans-serif" font-weight="500" font-size="10.5" fill="#C8102E">pharmacy</text>`:`<text x="76" y="-72" text-anchor="middle" font-family="Barlow Condensed,Arial,sans-serif" font-weight="700" font-size="15" fill="#C8102E">${label.toUpperCase()}</text>`)+`</g>`;};
+/* A roadside store, placeable; branding by name (CVS, HEB, or any). Building in local coords, base at y0. */
+const DAD_STORE=(label,x,y,s)=>{const L=(label||'').toUpperCase().replace(/[^A-Z]/g,''),cvs=L==='CVS',heb=L==='HEB';
+  const band=cvs?`<rect x="36" y="-88" width="80" height="19" rx="2" fill="#fff"/><path d="M44-76C41-79 38-81 38-84A2.4 2.4 0 0 1 44-85A2.4 2.4 0 0 1 50-84C50-81 47-79 44-76Z" fill="#C8102E"/><text x="52" y="-72" font-family="Barlow Condensed,Arial,sans-serif" font-weight="700" font-size="16" fill="#C8102E">CVS</text><text x="77" y="-72" font-family="Barlow Condensed,Arial,sans-serif" font-weight="500" font-size="10.5" fill="#C8102E">pharmacy</text>`
+    :heb?`<rect x="36" y="-88" width="80" height="19" rx="2" fill="#E2231A"/><text x="76" y="-73" text-anchor="middle" font-family="Barlow Condensed,Arial,sans-serif" font-weight="700" font-size="16" letter-spacing="1.5" fill="#fff">H\u2011E\u2011B</text>`
+    :`<rect x="36" y="-88" width="80" height="19" rx="2" fill="#fff"/><text x="76" y="-72" text-anchor="middle" font-family="Barlow Condensed,Arial,sans-serif" font-weight="700" font-size="15" fill="#C8102E">${(label||'Store').toUpperCase()}</text>`;
+  return `<g transform="translate(${x} ${y}) scale(${s})"><rect x="30" y="-98" width="92" height="98" fill="#6E4A33"/><rect x="30" y="-98" width="92" height="7" fill="#573826"/><rect x="34" y="-56" width="84" height="54" fill="#33414C"/><rect x="34" y="-56" width="84" height="11" fill="#7FA6BE" opacity=".45"/><g stroke="#53636F" stroke-width="1.4">`+[46,58,70,82,94,106].map(xx=>`<path d="M${xx}-56V-2"/>`).join('')+`<path d="M34-30H118"/></g><rect x="2" y="-100" width="30" height="100" fill="#E4DCCB"/><rect x="0" y="-108" width="34" height="10" fill="#EFE9DB"/><rect x="118" y="-100" width="30" height="100" fill="#D8CFBB"/><rect x="116" y="-108" width="34" height="10" fill="#E4DCCB"/>${band}</g>`;};
 const DAD_ROAD_BACK='<path d="M50 463L405 404L730 463L730 447L405 392L50 447Z" fill="#59636F"/><path d="M60 455L405 398L720 455" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="18 14"/>';
 /* A small, minimal tree for the cul-de-sac island — low enough not to block the house */
 const DAD_TREE='<g class="oak"><path d="M-3 18C-4 12-5 7-3 3C-2 1 0 0 0 0C0 0 2 1 3 3C5 7 4 12 3 18Z" fill="#6E4B34"/><g fill="#3E7742"><ellipse cx="0" cy="-2" rx="22" ry="16"/></g><g fill="#4E8A47"><circle cx="-13" cy="0" r="10"/><circle cx="14" cy="0" r="11"/><circle cx="-3" cy="-9" r="10"/><circle cx="9" cy="-10" r="10"/><circle cx="0" cy="-1" r="12"/></g><g fill="#63A159"><circle cx="-6" cy="-8" r="5"/><circle cx="9" cy="-10" r="5"/></g></g>';
@@ -705,7 +715,7 @@ const DAD_BLOCK=(x,y,s)=>'<g transform="translate('+x+' '+y+') scale('+s+')"><pa
 const DAD_SCENE=(w,errand)=>{const wet=w&&(w.p==='rain'||w.p==='storm');return `<svg class="scene" viewBox="0 0 960 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <g class="dstars" fill="#FFE7A3"><circle cx="66" cy="76" r="2.4"/><circle cx="130" cy="128" r="1.8"/><circle cx="210" cy="66" r="2"/><circle cx="300" cy="150" r="1.6"/><circle cx="724" cy="56" r="1.6"/><circle cx="792" cy="70" r="2.4"/><circle cx="860" cy="120" r="2.6"/><circle cx="900" cy="72" r="1.8"/></g>${amSky(w).replace('translate(842 150)','translate(884 132) scale(.88)')}<g data-sun><circle r="46" fill="#FFF0B8"/></g>
 <g transform="translate(0 -68)"><path class="hill" d="M0 372C150 350 290 382 430 360C600 332 780 340 960 352V480H0Z"/><path class="grass" d="M0 412C260 398 620 398 960 408V560H0Z"/>
-${errand?`${DAD_ROAD_BACK+DAD_ERRAND(errand.label)}<g transform="translate(46 438)">${DAD_TOWER}</g><g transform="translate(722 438)">${AM_HOUSE}</g>${dadGround(w)}${DAD_LIGHT}<g class="fam" transform="translate(0 416)"><g transform="translate(${wet?718:704} 0) scale(-.85 .85)">${dadKid('#1E7F5C','#F2B64E',w)}</g><g transform="translate(${wet?768:746} 0) scale(-.85 .85)">${dadKid('#C8102E','#2B4C7E',w)}</g></g><g class="pup" transform="translate(654 437) scale(-.85 .85)">${AM_DOG}</g>`:`<path d="M0 492H600V524H0Z" fill="#59636F"/><path d="M0 508H572" stroke="#fff" stroke-width="3" stroke-dasharray="22 16"/>${DAD_BLOCK(770,502,1.3)}<g transform="translate(46 438)">${DAD_TOWER}</g><g class="fam"><g transform="translate(648 498) scale(-.82 .82)">${dadKid('#1E7F5C','#F2B64E',w)}</g><g transform="translate(596 514) scale(.82 .82)">${dadKid('#C8102E','#2B4C7E',w)}</g></g><g class="pup" transform="translate(692 514) scale(-.82 .82)">${AM_DOG}</g>`}
+<path d="M56 444C74 458 86 498 100 508L572 508" fill="none" stroke="#59636F" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 444C74 458 86 498 100 508L560 508" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="16 13" stroke-linecap="round"/>${DAD_BLOCK(770,502,1.3)}<g transform="translate(46 438)">${DAD_TOWER}</g>${errand?DAD_STORE(errand.label,165,500,.78):''}<g class="fam"><g transform="translate(648 498) scale(-.82 .82)">${dadKid('#1E7F5C','#F2B64E',w)}</g><g transform="translate(596 514) scale(.82 .82)">${dadKid('#C8102E','#2B4C7E',w)}</g></g><g class="pup" transform="translate(692 514) scale(-.82 .82)">${AM_DOG}</g>
 <g data-car>${DAD_CAR}</g></g>${amDrops(w)}</svg>`};
 function dadNum(st){const x=st.left;if(st.s==='c'||st.s==='d')return [Math.floor(x/AM_M)+':'+p2(Math.floor(x/1e3)%60),'.'+p2(Math.floor(x/10)%100)];
   const q=Math.ceil(x/1e3);return [q>=3600?Math.floor(q/3600)+':'+p2(Math.floor(q/60)%60)+':'+p2(q%60):Math.floor(q/60)+':'+p2(q%60),'']}
@@ -723,16 +733,15 @@ function dadPaint(el,st,p,w,dinner){const wk=w?w.t+w.p+w.s:'n';
   let a='',b='';if(st.s==='late'){const n=Math.floor(st.late/AM_M);h=Math.floor(n/60),u=(x,w)=>x?x+' '+w+(x===1?'':'s'):'';a=n?[u(h,'hour'),u(n%60,'minute')].filter(Boolean).join(' ')+' late so far':'He should be here any minute'}else if(st.s!=='home')[a,b]=dadNum(st);
   if(el._a!==a||a===''){el._a=a;const m=el.querySelector('.mn'),l=el.querySelector('.lt');if(m){m.innerHTML=amDigits(a);let nn=a.length>5?186:st.s==='a'||st.s==='b'?212:a.length>4?212:236+(10-st.left/AM_M)*1.6;el.style.setProperty('--n',(p.errand?nn*.7:nn).toFixed(1))}if(l)l.textContent=a;
     let cx,cy,csc;const nw=p.home-st.left;
-    if(st.s==='home'&&p.errand){cx=820;cy=455;csc=1}
-    else if(st.s==='home'){const a=25*Math.PI/180;cx=770+198*Math.cos(a);cy=502+36*Math.sin(a);csc=.7+Math.max(0,Math.min(1,(cy-466)/72))*.7}
-    else if(p.errand){const cvsAt=p.errand.at,dep=cvsAt-30*AM_M;/* parked at the office until Dad leaves (~30 min before CVS), then drives in to arrive right at CVS time, then on home */
-      if(nw<dep)cx=180;else if(nw<cvsAt){const f=(nw-dep)/Math.max(1,cvsAt-dep);cx=180+f*225}else{const f=Math.max(0,Math.min(1,(nw-cvsAt)/Math.max(1,p.home-cvsAt)));cx=405+f*295}
-      cy=cx<=405?455+(cx-50)*(398-455)/355:398+(cx-405)*(455-398)/315;csc=.6+Math.max(0,Math.min(1,(cy-398)/57))*.4}
-    else{const t=st.go;if(t<.6){cx=60+(t/.6)*512;cy=508}else{const a=(180-155*((t-.6)/.4))*Math.PI/180;cx=770+198*Math.cos(a);cy=502+36*Math.sin(a)}csc=.7+Math.max(0,Math.min(1,(cy-466)/72))*.7}
+    if(st.s==='home'){const a=22*Math.PI/180;cx=770+198*Math.cos(a);cy=502+36*Math.sin(a);csc=.7+Math.max(0,Math.min(1,(cy-466)/72))*.7}
+    else if(p.errand){const cvsAt=p.errand.at,dep=cvsAt-30*AM_M,sx=252,ll=572;/* parked near the office until ~30 min before the store, drive in to arrive at store time, then on through the cul-de-sac home */
+      if(nw<dep){cx=120;cy=508}else if(nw<cvsAt){const f=(nw-dep)/Math.max(1,cvsAt-dep);cx=120+f*(sx-120);cy=508}else{const f=Math.max(0,Math.min(1,(nw-cvsAt)/Math.max(1,p.home-cvsAt)));if(f<.4){cx=sx+(f/.4)*(ll-sx);cy=508}else{const a=(180-158*((f-.4)/.6))*Math.PI/180;cx=770+198*Math.cos(a);cy=502+36*Math.sin(a)}}
+      csc=.7+Math.max(0,Math.min(1,(cy-466)/72))*.7}
+    else{const t=st.go;if(t<.6){cx=120+(t/.6)*452;cy=508}else{const a=(180-155*((t-.6)/.4))*Math.PI/180;cx=770+198*Math.cos(a);cy=502+36*Math.sin(a)}csc=.7+Math.max(0,Math.min(1,(cy-466)/72))*.7}
     el.querySelector('[data-car]').setAttribute('transform',`translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(${csc.toFixed(3)})`);
     el.querySelector('[data-sun]').setAttribute('transform',`translate(${(560+st.go*70).toFixed(1)} ${(96+st.go*250).toFixed(1)})`)}
   if(el._b!==b){el._b=b;const f=el.querySelector('.fr');if(f)f.innerHTML=amDigits(b)}
-  gusTick(el);}
+  el.dataset.loop='770 434 198 36';gusTick(el);}
 function dadParty(el){if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   const R=el.getBoundingClientRect(),cv=document.createElement('canvas');cv.className='fx';cv.width=960;cv.height=Math.round(960*R.height/R.width)||480;el.appendChild(cv);
   const c=cv.getContext('2d'),C=['#FFD23F','#fff','#1E7F5C','#C8102E','#5BA8D9'];let P=[],t=0,n=0,last=performance.now();
