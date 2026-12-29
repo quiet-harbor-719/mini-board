@@ -279,7 +279,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 {
 /* Nothing personal is in this file. The board's content arrives in feed.json, encrypted;
    the key is made on the display from the code typed at setup and never leaves it. */
-const APP='d6a1620620',PREVIEW=null;
+const APP='5e6f4ceb51',PREVIEW=null;
 let FACES=[],people=['',''],made=0,morning=null;
 const $=id=>document.getElementById(id),deck=$('deck');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -529,10 +529,10 @@ function amFly(el,i,from,all){
   let cv=el.querySelector('canvas.fx');if(!cv){cv=document.createElement('canvas');cv.className='fx';cv.width=960;cv.height=Math.round(R.height*k);el.appendChild(cv);cv._p=[];cv._s=[]}
   const c=cv.getContext('2d'),a=from?at(from):at(spot),z=at(spot),m=i?-1:1,X=x=>480+m*x;
   const P=[a,a,[X(120),250],[X(370),170],[X(250),70],[X(-120),80],[X(-350),190],[X(-190),285],[X(40),200],[X(60),80],[X(-120),90],[(z[0]+X(-120))/2,200],z,z];
-  spot.style.visibility='hidden';cv._s.push({P,t:0,i,all,spot,col:['#1E7F5C','#C8102E'][i]});
+  spot.style.visibility='hidden';cv._s.push({P,t:0,i,all,spot,col:['#1E7F5C','#C8102E'][i]});cv._beat=performance.now();
   const spark=(x,y,n,v,cols,big)=>{for(let j=0;j<n&&cv._p.length<260;j++){const g=Math.random()*6.283,q=v*(.3+Math.random()*.7);cv._p.push({x,y,vx:Math.cos(g)*q,vy:Math.sin(g)*q-(big?60:0),r:(big?7:4)+Math.random()*(big?8:5),l:0,m:(big?1.1:.6)+Math.random()*.6,c:cols[j%cols.length],a:g,w:(Math.random()-.5)*9})}};
-  if(cv._on)return;cv._on=true;let last=performance.now();
-  const step=now=>{const dt=Math.min(.05,(now-last)/1e3);last=now;c.clearRect(0,0,960,cv.height);
+  if(cv._on)return;cv._on=true;cv._beat=performance.now();let last=performance.now();
+  const step=now=>{cv._beat=now;const dt=Math.min(.05,(now-last)/1e3);last=now;c.clearRect(0,0,960,cv.height);
     if(!cv.isConnected){cv._on=false;return}
     cv._p=cv._p.filter(p=>(p.l+=dt)<p.m);cv._p.forEach(p=>{p.vy+=190*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.w*dt;c.globalAlpha=1-p.l/p.m;c.fillStyle=p.c;amStar(c,p.x,p.y,p.r,p.a)});c.globalAlpha=1;
     cv._s=cv._s.filter(s=>{s.t+=dt/3;
@@ -542,8 +542,8 @@ function amFly(el,i,from,all){
       if(s.t<1){spark(x,y,2,70,['#FFD23F','#fff',s.col]);c.fillStyle='#FFD23F';amStar(c,x,y,Math.max(12,r),(s.i?-1:1)*t*6.283*3,true);return true}
       s.spot.style.visibility='';const w=s.spot.closest('.who');w.classList.remove('land');void w.offsetWidth;w.classList.add('land');
       const zz=s.P[s.P.length-1];spark(zz[0],zz[1],36,260,['#FFD23F','#fff',s.col],true);if(s.all){s.b=1.9;s.nb=1.75;return true}return false});
-    if(cv._p.length||cv._s.length)requestAnimationFrame(step);else{cv._on=false;cv.remove()}};
-  requestAnimationFrame(step)}
+    if(cv._p.length||cv._s.length)cv._t=setTimeout(()=>step(performance.now()),16);else{cv._on=false;cv._t=null;cv.remove()}};
+  cv._t=setTimeout(()=>step(performance.now()),16)}
 /* Builds once per stage, then only touches the digits, the sun and the boys. */
 function amPaint(el,st,p,d,ck,w){const wk=w?w.t+w.p+w.s+(w.warm?1:0):'';ck=ck||[];p.bar=new Date(p.start).getHours()<12;const done=ck.length>=4;
   const sig=wk+(done&&st.s===4?'d':'')+st.s+(st.rang?'r':'')+p.leave+p.kind+p.club;
@@ -564,7 +564,10 @@ function amPaint(el,st,p,d,ck,w){const wk=w?w.t+w.p+w.s+(w.warm?1:0):'';ck=ck||[
     const k=st.walk,x=st.s===6?724:312+k*398;el.querySelector('[data-kids]').setAttribute('transform',`translate(${x.toFixed(1)} ${p.kind==='camp'?372:426}) scale(.85)`);
     const r=st.easy?(st.s===7?.55:0):st.s===0?0:Math.min(1,1-(st.s===6?0:st.left)/(90*AM_M));
     el.querySelector('[data-sun]').setAttribute('transform',`translate(${(300+r*330).toFixed(1)} ${(450-r*330).toFixed(1)})`)}
-  if(m&&el._b!==b){el._b=b;el.querySelector('.fr').innerHTML=amDigits(b)}}
+  if(m&&el._b!==b){el._b=b;el.querySelector('.fr').innerHTML=amDigits(b)}
+  /* Safety net: a boy's earned star must never stay hidden. amFly hides it during the fly and reveals it on landing; if that animation stalls (some kiosk WebViews), reveal it anyway. */
+  if(p.bar){const cvx=el.querySelector('canvas.fx'),nowp=(window.performance&&performance.now)?performance.now():Date.now(),live=!!(cvx&&cvx._on&&cvx._beat&&nowp-cvx._beat<500);
+    [0,1].forEach(i=>{const svg=el.querySelector('.w'+i+' b svg');if(!svg||svg.style.visibility!=='hidden')return;if(!(live&&cvx._s&&cvx._s.some(s=>s.i===i&&!s.b&&s.t<1)))svg.style.visibility=''})}}
 /* ---- the afternoon countdown: how long until Dad gets home ----
    c: {from, home, until, off: [dates], days: {date: a different time, or 'off'}}, times as HH:MM. Weekdays, plus any day listed. */
 function dadDay(c,now){if(!c)return null;const t=new Date(now),at=s=>{const p=s.split(':');return new Date(t.getFullYear(),t.getMonth(),t.getDate(),+p[0],+p[1]).getTime()};
