@@ -230,6 +230,12 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 .am .wbar{position:absolute;top:calc(var(--u)*13);left:50%;transform:translateX(-50%);z-index:8;font:700 calc(var(--u)*22)/1 var(--disp);letter-spacing:.01em;padding:calc(var(--u)*8) calc(var(--u)*17);border-radius:999px;white-space:nowrap;box-shadow:0 calc(var(--u)*3) calc(var(--u)*10) rgba(0,0,0,.28)}
 .am.w-red .wbar{background:#C8102E;color:#fff}
 .am.w-green .wbar{background:#2FA76A;color:#06281B}
+/* LEAVE NOW! grace band — solid green, giant headline, small countdown */
+.am[data-ln="1"]{--bg:#12A63F;--fg:#fff}
+.am[data-ln="1"] .hill{fill:#0E8A34}.am[data-ln="1"] .grass{fill:#0A6E29}
+.am[data-ln="1"] h1{font-size:calc(var(--u)*118);line-height:.88;animation:amBeat 1s infinite}
+.am[data-ln="1"] .num{font-size:calc(var(--u)*46);margin-top:calc(var(--u)*8);animation:none}
+.am[data-ln="1"] .say2{font-size:calc(var(--u)*30);font-weight:700;margin-top:calc(var(--u)*10)}
 /* ---- Dad's drive home ---- */
 .am.dad[data-s="a"]{--bg:#A9DDF3;--fg:#18202C}.am.dad[data-s="b"]{--bg:#FFD23F;--fg:#18202C}.am.dad[data-s="c"]{--bg:#BFE255;--fg:#18202C}.am.dad[data-s="d"]{--bg:#3FC667;--fg:#18202C}
 .am.dad[data-s="late"]{--bg:#FF9F5A;--fg:#18202C}.am.dad[data-s="home"]{--bg:#2B3A8C;--fg:#fff}
@@ -286,7 +292,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 {
 /* Nothing personal is in this file. The board's content arrives in feed.json, encrypted;
    the key is made on the display from the code typed at setup and never leaves it. */
-const APP='83cc0324fe',PREVIEW=null;
+const APP='6e550d297c',PREVIEW=null;
 let FACES=[],people=['',''],made=0,morning=null;
 const $=id=>document.getElementById(id),deck=$('deck');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -414,8 +420,9 @@ function amDay(d,now,off){
   return {kind:'easy',start,end:easy,leave:easy}}
 function amState(p,now){if(!p||now<p.start||now>=p.end)return null;
   if(p.kind==='easy')return {s:new Date(now).getHours()*60+new Date(now).getMinutes()<390?0:7,easy:true,left:p.end-now,walk:0,wake:'rest',wleft:0};
-  const L=p.leave-now,s=L>90*AM_M?0:L>60*AM_M?1:L>30*AM_M?2:L>15*AM_M?3:L>5*AM_M?4:L>0?5:6;
-  const wake=p.wake?(now<p.wake?'sleep':L>30*AM_M?'ok':null):null;
+  const L=p.leave-now,LN=90*1e3,wake=p.wake?(now<p.wake?'sleep':L>30*AM_M?'ok':null):null;
+  if(L<=LN&&L>=-LN)return {s:5,leaveNow:true,left:L,walk:1,rang:false,wake,wleft:0};
+  const s=L>90*AM_M?0:L>60*AM_M?1:L>30*AM_M?2:L>15*AM_M?3:L>5*AM_M?4:L>LN?5:6;
   return {s,left:s===6?Math.max(0,p.bell-now):L,rang:s===6&&now>=p.bell,walk:s===6?1:Math.max(0,1-L/AM_H),wake,wleft:p.wake&&now<p.wake?p.wake-now:0}}
 /* ---- weather ---- w: {t:'freeze'|'cold'|'cool'|'mild'|'hot', p:''|'rain'|'storm'|'snow'|'ice', s:'clear'|'cloud'|'fog', warm:true when it heats up later} */
 function amWeather(h,from,to){ /* h: Open-Meteo hourly, °F */
@@ -495,10 +502,11 @@ const amDigits=s=>[...s].map(c=>/\d/.test(c)?`<i>${c}</i>`:`<i class="s">${c}</i
 const p2=n=>String(n).padStart(2,'0');
 /* Hours and minutes; then seconds; then a stopwatch. */
 function amNum(st){const x=st.left;
+  if(st.leaveNow){const sec=Math.max(0,Math.ceil(x/1e3));return [Math.floor(sec/60)+':'+p2(sec%60),'']}
   if(st.s<2){const m=Math.ceil(x/AM_M);return [Math.floor(m/60)+':'+p2(m%60),'']}
   if(st.s<4){const q=Math.ceil(x/1e3);return [Math.floor(q/3600)+':'+p2(Math.floor(q/60)%60)+':'+p2(q%60),'']}
   return [Math.floor(x/AM_M)+':'+p2(Math.floor(x/1e3)%60),'.'+p2(Math.floor(x/10)%100)]}
-function amText(st,p,d,done){const go='until we leave for '+p.to,hi=`Good morning,<br>${d.kids}!`,W={school:['The bell rings in','The bell just rang'],camp:['Camp starts in','Camp has started'],ball:['The game starts in','Game time!']}[p.kind];
+function amText(st,p,d,done){if(st.leaveNow)return ['LEAVE NOW!','Shoes, bags \u2014 out the door, '+d.kids+'!'];const go='until we leave for '+p.to,hi=`Good morning,<br>${d.kids}!`,W={school:['The bell rings in','The bell just rang'],camp:['Camp starts in','Camp has started'],ball:['The game starts in','Game time!']}[p.kind];
   if(st.easy)return [hi,'Enjoy your morning!'+(p.later?'<br>'+p.later:'')];
   const cl={chess:'It’s chess day,',robot:'It’s robotics day,'}[p.club],top=p.kind==='camp'?`${d.kids},<br>camp day!`:cl?`${cl}<br>${d.kids}!`:hi,need=p.bar&&!done?'Breakfast and teeth first!':'Almost time to go!';
   return [[p.start>=p.leave-AM_H?'':top,go],[top,go],['',go],['',go],['',need],['',p.kind==='camp'?'Shoes on, ninjas!':p.kind==='ball'?'Shoes on! Grab your water!':p.club==='chess'?'Shoes, backpacks, chess set!':'Shoes on! Backpacks on!'],['Running late!',W[st.rang?1:0]]][st.s]}
@@ -511,7 +519,7 @@ function amTop(st,p,d){if(st.easy)return '';
   if(p.kind==='camp')return '<span class="tag camp">Octo Ninja Camp!</span>';
   if(p.club==='chess')return `<span class="tag">${st.s<2?'':'Chess day! '}Bring your chess set</span>`;
   if(p.club==='robot')return st.s<2?'Good morning!':'<span class="tag">Robotics day!</span>';
-  return st.s>1&&st.s<6?(new Date(p.leave).getHours()<12?'Good morning, ':'Game day, ')+d.kids+'!':''}
+  return st.s>1&&st.s<6&&!st.leaveNow?(new Date(p.leave).getHours()<12?'Good morning, ':'Game day, ')+d.kids+'!':''}
 /* The reward: a star flies out of the button, loops the sky and lands by the boy's name. When all four are done, fireworks. */
 function amStar(c,x,y,r,rot,face){c.save();c.translate(x,y);c.rotate(rot);c.beginPath();
   for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.5:r;c.lineTo(Math.cos(a)*q,Math.sin(a)*q)}
@@ -554,8 +562,8 @@ function amFly(el,i,from,all){
   cv._t=setTimeout(()=>step(performance.now()),16)}
 /* Builds once per stage, then only touches the digits, the sun and the boys. */
 function amPaint(el,st,p,d,ck,w){const wk=w?w.t+w.p+w.s+(w.warm?1:0):'';ck=ck||[];p.bar=new Date(p.start).getHours()<12;const done=ck.length>=4;
-  const sig=wk+(done&&st.s===4?'d':'')+st.s+(st.rang?'r':'')+p.leave+p.kind+p.club;
-  if(el._am!==sig){const keep=el._sc===p.leave+p.kind+p.club+wk;el._am=sig;el.dataset.s=st.s;
+  const sig=wk+(done&&st.s===4?'d':'')+st.s+(st.rang?'r':'')+(st.leaveNow?'L':'')+p.leave+p.kind+p.club;
+  if(el._am!==sig){const keep=el._sc===p.leave+p.kind+p.club+wk;el._am=sig;el.dataset.s=st.s;el.dataset.ln=st.leaveNow?'1':'';
     if(!keep){el._sc=p.leave+p.kind+p.club+wk;el.dataset.w=w?w.t+' '+(w.p||'dry')+' '+w.s:'';el.innerHTML=AM_SCENE(p.kind,p.club,p.bar,w)+'<div class="top"><b></b><span class="clk"></span></div><div class="wear" role="img" aria-label="Wear today: '+amWearList(w).join(', ')+'">'+amWearList(w).map(k=>'<svg viewBox="0 0 32 32">'+AM_WEAR[k]+'</svg>').join('')+'</div><div class="mid"></div><div class="cks" role="group" aria-label="Morning checklist"></div><div class="wframe" aria-hidden="true"></div><div class="wbar" hidden></div>';el.classList.toggle('nb',!p.bar);el._ck=null}
     const [h,s]=amText(st,p,d,done),num='<div class="num" role="timer"><span class="mn" style="display:flex"></span><span class="fr"></span></div>',say=`<div class="say2">${s}</div>`;
     el.querySelector('.top b').innerHTML=amTop(st,p,d);
