@@ -328,7 +328,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 {
 /* Nothing personal is in this file. The board's content arrives in feed.json, encrypted;
    the key is made on the display from the code typed at setup and never leaves it. */
-const APP='ac15916975',PREVIEW=null;
+const APP='4ed39089d8',PREVIEW=null;
 let FACES=[],people=['',''],made=0,morning=null;
 const $=id=>document.getElementById(id),deck=$('deck');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -808,7 +808,7 @@ async function pull(){if(PREVIEW||busy)return;busy=true;try{
   if(h&&!(k&&ls('mb.salt')===f.salt)){k=await makeKey(decodeURIComponent(h[1]),f);await open_(f,k);ls('mb.key',k);ls('mb.salt',f.salt)}
   if(!k)return ask();
   if(f.iv!==seen){let p;try{p=await open_(f,k)}catch(e){return ask('The code has changed. Enter the new one.')}
-    seen=f.iv;if(Date.parse(p.made)!==made||!FACES.length)use(p)}
+    seen=f.iv;if(!FACES.length||f.iv!==ls('mb.fiv')){ls('mb.fiv',f.iv);use(p)}}
   /* A newer version of this page is out: load it when nobody is using the display. */
   if(f.app&&f.app!==APP&&Date.now()-touched>12e4&&Date.now()-(+ls('mb.try')||0)>18e5){ls('mb.try',Date.now());location.replace(location.pathname+'?v='+f.app+location.hash)}
 }catch(e){
@@ -816,7 +816,7 @@ async function pull(){if(PREVIEW||busy)return;busy=true;try{
 }finally{busy=false}}
 $('setup').addEventListener('submit',async e=>{e.preventDefault();const o=$('err');o.textContent='Checking…';
   let f;try{f=await getFeed()}catch(x){o.textContent='Can’t reach the internet. Check the Wi-Fi and try again.';return}
-  try{const k=await makeKey($('code').value,f),p=await open_(f,k);ls('mb.key',k);ls('mb.salt',f.salt);seen=f.iv;$('code').value='';$('code').blur();use(p)}catch(x){o.textContent='That code didn’t work. Check each word and try again.'}});
+  try{const k=await makeKey($('code').value,f),p=await open_(f,k);ls('mb.key',k);ls('mb.salt',f.salt);seen=f.iv;ls('mb.fiv',f.iv);$('code').value='';$('code').blur();use(p)}catch(x){o.textContent='That code didn’t work. Check each word and try again.'}});
 pull();setInterval(pull,3e5);setInterval(()=>{if(!shown().length&&$('setup').hidden)pull()},2e4);
 addEventListener('online',pull);document.addEventListener('visibilitychange',()=>{if(!document.hidden){pull();awake()}});
 document.addEventListener('contextmenu',e=>e.preventDefault());
