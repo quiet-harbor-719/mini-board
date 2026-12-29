@@ -251,6 +251,9 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 .am .heart{animation:amHeartF 3s ease-in-out infinite}
 @keyframes amBalloonF{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(calc(var(--u)*-8)) rotate(3deg)}}
 .am .balloon{animation:amBalloonF 3.6s ease-in-out infinite}
+
+/* Themed days: lift the countdown/subtext so it clears the scene hero below */
+.am[data-theme="1"] .mid{padding-bottom:calc(var(--u)*226)}
 /* ---- Dad's drive home ---- */
 .am.dad[data-s="a"]{--bg:#A9DDF3;--fg:#18202C}.am.dad[data-s="b"]{--bg:#FFD23F;--fg:#18202C}.am.dad[data-s="c"]{--bg:#BFE255;--fg:#18202C}.am.dad[data-s="d"]{--bg:#3FC667;--fg:#18202C}
 .am.dad[data-s="late"]{--bg:#FF9F5A;--fg:#18202C}.am.dad[data-s="home"]{--bg:#2B3A8C;--fg:#fff}
@@ -275,6 +278,8 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 .dad .top b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(var(--u)*610);line-height:1.25}
 .dadf{padding:0;align-items:center;justify-content:center;background:#18202C;overflow:hidden}
 .dadf>.face{--u:var(--au,1px);flex:none;width:calc(var(--u)*960);height:calc(var(--u)*480);padding:calc(var(--u)*22) calc(var(--u)*36) 0}.tall .dadf .top{align-items:baseline}
+
+.am.dad[data-errand="1"] .mid{padding-bottom:calc(var(--u)*272)}
 #amw{position:absolute;top:0;left:0;right:0;bottom:0;z-index:10;background:#18202C;display:flex;align-items:center;justify-content:center;touch-action:none}
 #am{--u:var(--au,1px);flex:none;width:calc(var(--u)*960);height:calc(var(--u)*480);padding:calc(var(--u)*22) calc(var(--u)*36) 0}
 .tall #am .top{align-items:baseline}
@@ -307,7 +312,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 {
 /* Nothing personal is in this file. The board's content arrives in feed.json, encrypted;
    the key is made on the display from the code typed at setup and never leaves it. */
-const APP='898d7d88a9',PREVIEW=null;
+const APP='48f641c015',PREVIEW=null;
 let FACES=[],people=['',''],made=0,morning=null;
 const $=id=>document.getElementById(id),deck=$('deck');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -600,7 +605,7 @@ function amFly(el,i,from,all){
 /* Builds once per stage, then only touches the digits, the sun and the boys. */
 function amPaint(el,st,p,d,ck,w){const wk=w?w.t+w.p+w.s+(w.warm?1:0):'';ck=ck||[];p.bar=new Date(p.start).getHours()<12;const done=ck.length>=4;
   const sig=wk+(done&&st.s===4?'d':'')+st.s+(st.rang?'r':'')+(st.leaveNow?'L':'')+p.leave+p.kind+p.club+(p.holiday||'');
-  if(el._am!==sig){const keep=el._sc===p.leave+p.kind+p.club+wk+(p.holiday||'');el._am=sig;el.dataset.s=st.s;el.dataset.ln=st.leaveNow?'1':'';
+  if(el._am!==sig){const keep=el._sc===p.leave+p.kind+p.club+wk+(p.holiday||'');el._am=sig;el.dataset.s=st.s;el.dataset.ln=st.leaveNow?'1':'';el.dataset.theme=(p.kind==='camp'||p.club==='library'||p.holiday)?'1':'';
     if(!keep){el._sc=p.leave+p.kind+p.club+wk+(p.holiday||'');el.dataset.w=w?w.t+' '+(w.p||'dry')+' '+w.s:'';el.innerHTML=AM_SCENE(p.kind,p.club,p.bar,w,p.holiday)+'<div class="top"><b></b><span class="clk"></span></div><div class="wear" role="img" aria-label="Wear today: '+amWearList(w).join(', ')+'">'+amWearList(w).map(k=>'<svg viewBox="0 0 32 32">'+AM_WEAR[k]+'</svg>').join('')+'</div><div class="mid"></div><div class="cks" role="group" aria-label="Morning checklist"></div><div class="wframe" aria-hidden="true"></div><div class="wbar" hidden></div>';el.classList.toggle('nb',!p.bar);el._ck=null}
     const [h,s]=amText(st,p,d,done),num='<div class="num" role="timer"><span class="mn" style="display:flex"></span><span class="fr"></span></div>',say=`<div class="say2">${s}</div>`;
     el.querySelector('.top b').innerHTML=amTop(st,p,d);
@@ -661,8 +666,8 @@ const DAD_LIGHT='<g class="tl" transform="translate(604 436) scale(.6)"><path d=
 function dadGround(w){const g=amGround(w);if(!w)return '';if(w.p==='snow'||w.p==='ice')return g.replace(/<g class="sch"[\s\S]*?<\/g>/,'').replace(/translate\(2 438\)/g,'translate(722 438)');return g}
 /* The boys, without their school backpacks. */
 const dadKid=(c,k,w)=>amKid(0,1,c,k,w).replace(/<rect x="-\d+" y="-32" width="15"[^>]*>/,'');
-const DAD_ERRAND=label=>{const cvs=(label||'').toUpperCase()==='CVS';return `<g transform="translate(400 406) scale(.74)"><rect x="30" y="-98" width="92" height="98" fill="#6E4A33"/><rect x="30" y="-98" width="92" height="7" fill="#573826"/><rect x="34" y="-56" width="84" height="54" fill="#33414C"/><rect x="34" y="-56" width="84" height="11" fill="#7FA6BE" opacity=".45"/><g stroke="#53636F" stroke-width="1.4">`+[46,58,70,82,94,106].map(x=>`<path d="M${x}-56V-2"/>`).join('')+`<path d="M34-30H118"/></g><rect x="2" y="-100" width="30" height="100" fill="#E4DCCB"/><rect x="0" y="-108" width="34" height="10" fill="#EFE9DB"/><rect x="118" y="-100" width="30" height="100" fill="#D8CFBB"/><rect x="116" y="-108" width="34" height="10" fill="#E4DCCB"/><rect x="36" y="-88" width="80" height="19" rx="2" fill="#fff"/>`+(cvs?`<path d="M44-76C41-79 38-81 38-84A2.4 2.4 0 0 1 44-85A2.4 2.4 0 0 1 50-84C50-81 47-79 44-76Z" fill="#C8102E"/><text x="52" y="-72" font-family="Barlow Condensed,Arial,sans-serif" font-weight="700" font-size="16" fill="#C8102E">CVS</text><text x="77" y="-72" font-family="Barlow Condensed,Arial,sans-serif" font-weight="500" font-size="10.5" fill="#C8102E">pharmacy</text>`:`<text x="76" y="-72" text-anchor="middle" font-family="Barlow Condensed,Arial,sans-serif" font-weight="700" font-size="15" fill="#C8102E">${label.toUpperCase()}</text>`)+`</g>`;};
-const DAD_ROAD_BACK='<path d="M40 460Q470 372 900 460L900 446Q470 360 40 446Z" fill="#59636F"/><path d="M54 453Q470 368 886 453" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="20 15"/>';
+const DAD_ERRAND=label=>{const cvs=(label||'').toUpperCase()==='CVS';return `<g transform="translate(350 398) scale(.74)"><rect x="30" y="-98" width="92" height="98" fill="#6E4A33"/><rect x="30" y="-98" width="92" height="7" fill="#573826"/><rect x="34" y="-56" width="84" height="54" fill="#33414C"/><rect x="34" y="-56" width="84" height="11" fill="#7FA6BE" opacity=".45"/><g stroke="#53636F" stroke-width="1.4">`+[46,58,70,82,94,106].map(x=>`<path d="M${x}-56V-2"/>`).join('')+`<path d="M34-30H118"/></g><rect x="2" y="-100" width="30" height="100" fill="#E4DCCB"/><rect x="0" y="-108" width="34" height="10" fill="#EFE9DB"/><rect x="118" y="-100" width="30" height="100" fill="#D8CFBB"/><rect x="116" y="-108" width="34" height="10" fill="#E4DCCB"/><rect x="36" y="-88" width="80" height="19" rx="2" fill="#fff"/>`+(cvs?`<path d="M44-76C41-79 38-81 38-84A2.4 2.4 0 0 1 44-85A2.4 2.4 0 0 1 50-84C50-81 47-79 44-76Z" fill="#C8102E"/><text x="52" y="-72" font-family="Barlow Condensed,Arial,sans-serif" font-weight="700" font-size="16" fill="#C8102E">CVS</text><text x="77" y="-72" font-family="Barlow Condensed,Arial,sans-serif" font-weight="500" font-size="10.5" fill="#C8102E">pharmacy</text>`:`<text x="76" y="-72" text-anchor="middle" font-family="Barlow Condensed,Arial,sans-serif" font-weight="700" font-size="15" fill="#C8102E">${label.toUpperCase()}</text>`)+`</g>`;};
+const DAD_ROAD_BACK='<path d="M50 463L405 404L730 463L730 447L405 392L50 447Z" fill="#59636F"/><path d="M60 455L405 398L720 455" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="18 14"/>';
 const DAD_SCENE=(w,errand)=>{const wet=w&&(w.p==='rain'||w.p==='storm');return `<svg class="scene" viewBox="0 0 960 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 ${amSky(w).replace('translate(842 150)','translate(884 132) scale(.88)')}<g data-sun><circle r="46" fill="#FFF0B8"/></g>
 <g transform="translate(0 -68)"><path class="hill" d="M0 372C150 350 290 382 430 360C600 332 780 340 960 352V480H0Z"/><path class="grass" d="M0 412C260 398 620 398 960 408V560H0Z"/>
@@ -677,7 +682,7 @@ const DAD_HOUSE='<svg viewBox="0 0 32 32"><path d="M3 16L16 4L29 16" fill="none"
 /* Same idea as the morning: builds once per stage, then only touches the digits, the sun and the car. */
 function dadPaint(el,st,p,w,dinner){const wk=w?w.t+w.p+w.s:'n';
   const esig='dad'+p.home+wk+dinner+(p.errand?p.errand.label+p.errand.at:'');
-  if(el._sc!==esig){el._sc=esig;el._am=el._a=el._b=null;el.dataset.w=w?w.t+' '+(w.p||'dry')+' '+w.s:'';
+  if(el._sc!==esig){el._sc=esig;el.dataset.errand=p.errand?'1':'';el._am=el._a=el._b=null;el.dataset.w=w?w.t+' '+(w.p||'dry')+' '+w.s:'';
     el.innerHTML=DAD_SCENE(w,p.errand)+`<div class="top"><b>${dinner?'Tonight: '+dinner:''}</b><span class="clk"></span></div><div class="mid"></div><div class="hb"></div>`}
   if(el._am!==st.s){el._am=st.s;el.dataset.s=st.s;el._a=el._b=null;
     const till='until Dad gets home'+(p.own?' at '+new Date(p.home).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(/ [AP]M/,''):''),num='<div class="num" role="timer"><span class="mn" style="display:flex"></span><span class="fr"></span></div>';
@@ -688,7 +693,7 @@ function dadPaint(el,st,p,w,dinner){const wk=w?w.t+w.p+w.s:'n';
   if(el._a!==a||a===''){el._a=a;const m=el.querySelector('.mn'),l=el.querySelector('.lt');if(m){m.innerHTML=amDigits(a);el.style.setProperty('--n',a.length>5?186:st.s==='a'||st.s==='b'?212:(a.length>4?212:236+(10-st.left/AM_M)*1.6).toFixed(1))}if(l)l.textContent=a;
     let cx,cy,csc;const nw=p.home-st.left;
     if(st.s==='home'){cx=820;cy=455;csc=1}
-    else if(p.errand){const cvsAt=p.errand.at;if(nw<cvsAt){const f=Math.max(0,Math.min(1,(nw-p.start)/Math.max(1,cvsAt-p.start)));cx=248+f*216;cy=455-f*58;csc=1-f*.4}else{const f=Math.max(0,Math.min(1,(nw-cvsAt)/Math.max(1,p.home-cvsAt)));cx=464+f*226;cy=397+f*58;csc=.6+f*.4}}
+    else if(p.errand){const cvsAt=p.errand.at;if(nw<cvsAt){const f=Math.max(0,Math.min(1,(nw-p.start)/Math.max(1,cvsAt-p.start)));cx=250+f*155}else{const f=Math.max(0,Math.min(1,(nw-cvsAt)/Math.max(1,p.home-cvsAt)));cx=405+f*295}cy=cx<=405?455+(cx-50)*(398-455)/355:398+(cx-405)*(455-398)/315;csc=.6+Math.max(0,Math.min(1,(cy-398)/57))*.4}
     else{cx=222+st.go*286;cy=455;csc=1}
     el.querySelector('[data-car]').setAttribute('transform',`translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(${csc.toFixed(3)})`);
     el.querySelector('[data-sun]').setAttribute('transform',`translate(${(560+st.go*70).toFixed(1)} ${(96+st.go*250).toFixed(1)})`)}
