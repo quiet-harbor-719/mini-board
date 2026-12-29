@@ -286,7 +286,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 {
 /* Nothing personal is in this file. The board's content arrives in feed.json, encrypted;
    the key is made on the display from the code typed at setup and never leaves it. */
-const APP='a0595ea860',PREVIEW=null;
+const APP='83cc0324fe',PREVIEW=null;
 let FACES=[],people=['',''],made=0,morning=null;
 const $=id=>document.getElementById(id),deck=$('deck');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -575,7 +575,7 @@ function amPaint(el,st,p,d,ck,w){const wk=w?w.t+w.p+w.s+(w.warm?1:0):'';ck=ck||[
   if(m&&el._b!==b){el._b=b;el.querySelector('.fr').innerHTML=amDigits(b)}
   /* Secondary "don't wake" status: a slim pill + a red/green frame, over the normal countdown. */
   const wks=st.wake||'';el.classList.toggle('w-red',wks==='sleep'||wks==='rest');el.classList.toggle('w-green',wks==='ok');
-  const wb=el.querySelector('.wbar');if(wb){wb.hidden=!wks;if(wks){const mm=Math.max(0,Math.ceil((st.wleft||0)/AM_M)),cd=Math.floor(mm/60)+':'+p2(mm%60),tx=st.wake==='ok'?'\u2600\ufe0f You can wake Mom &amp; Dad!':st.wake==='rest'?'\ud83d\ude34 Let Mom &amp; Dad rest':'\ud83d\ude34 Let them sleep \u00b7 '+cd;if(wb._t!==tx){wb._t=tx;wb.innerHTML=tx}}}
+  const wb=el.querySelector('.wbar');if(wb){wb.hidden=!wks;if(wks){const mm=Math.max(0,Math.ceil((st.wleft||0)/AM_M)),cd=Math.floor(mm/60)+':'+p2(mm%60),tx=st.wake==='ok'?'\u2600\ufe0f You can wake Mom &amp; Dad!':st.wake==='rest'?'\ud83d\ude34 Let Mom &amp; Dad rest':'\ud83d\ude34 Let Mom &amp; Dad sleep \u00b7 '+cd;if(wb._t!==tx){wb._t=tx;wb.innerHTML=tx}}}
   /* Safety net: a boy's earned star must never stay hidden. amFly hides it during the fly and reveals it on landing; if that animation stalls (some kiosk WebViews), reveal it anyway. */
   if(p.bar){const cvx=el.querySelector('canvas.fx'),nowp=(window.performance&&performance.now)?performance.now():Date.now(),live=!!(cvx&&cvx._on&&cvx._beat&&nowp-cvx._beat<500);
     [0,1].forEach(i=>{const svg=el.querySelector('.w'+i+' b svg');if(!svg||svg.style.visibility!=='hidden')return;if(!(live&&cvx._s&&cvx._s.some(s=>s.i===i&&!s.b&&s.t<1)))svg.style.visibility=''})}}
