@@ -246,6 +246,11 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 .am .fw{animation:amBurst 2.6s ease-out infinite}
 @keyframes amConf{0%,100%{transform:translateY(0) rotate(-18deg)}50%{transform:translateY(10px) rotate(22deg)}}
 .am .conf rect{animation:amConf 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+/* Holiday: floating hearts (Valentine) + balloons (100th day) */
+@keyframes amHeartF{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(calc(var(--u)*-10)) rotate(6deg)}}
+.am .heart{animation:amHeartF 3s ease-in-out infinite}
+@keyframes amBalloonF{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(calc(var(--u)*-8)) rotate(3deg)}}
+.am .balloon{animation:amBalloonF 3.6s ease-in-out infinite}
 /* ---- Dad's drive home ---- */
 .am.dad[data-s="a"]{--bg:#A9DDF3;--fg:#18202C}.am.dad[data-s="b"]{--bg:#FFD23F;--fg:#18202C}.am.dad[data-s="c"]{--bg:#BFE255;--fg:#18202C}.am.dad[data-s="d"]{--bg:#3FC667;--fg:#18202C}
 .am.dad[data-s="late"]{--bg:#FF9F5A;--fg:#18202C}.am.dad[data-s="home"]{--bg:#2B3A8C;--fg:#fff}
@@ -302,7 +307,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 {
 /* Nothing personal is in this file. The board's content arrives in feed.json, encrypted;
    the key is made on the display from the code typed at setup and never leaves it. */
-const APP='981fe1868a',PREVIEW=null;
+const APP='d5a4e15e22',PREVIEW=null;
 let FACES=[],people=['',''],made=0,morning=null;
 const $=id=>document.getElementById(id),deck=$('deck');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -421,7 +426,7 @@ function amDay(d,now,off){
   const t=new Date(now),n=Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/864e5,key=new Date(n*864e5).toISOString().slice(0,10);
   const at=s=>{const p=s.split(':');return new Date(t.getFullYear(),t.getMonth(),t.getDate(),+p[0],+p[1]).getTime()};
   const w=new Date(n*864e5).getUTCDay(),e=(d.events||[]).find(x=>x.d===key),school=w%6&&key<=d.school.until&&!off(n)&&!(d.closed||[]).includes(key),start=at(d.start),after=(d.after||2)*AM_M,easy=at(d.easyEnd||'08:30');
-  const club=(d.clubs||[]).find(x=>x.d===key),clubk=club?club.k:(w===(d.libDay==null?5:d.libDay)?'library':''),holiday=({'12-31':'nye','01-01':'nyd'})[key.slice(5)]||(d.day100===key?'d100':''),plan=(kind,leave,bell,to,from)=>({kind,leave,bell,to,start:from,end:bell+after,club:kind==='school'?clubk:'',holiday,wake:leave-(d.wakeLead||60)*AM_M});
+  const club=(d.clubs||[]).find(x=>x.d===key),clubk=club?club.k:(w===(d.libDay==null?5:d.libDay)?'library':''),holiday=({'12-31':'nye','01-01':'nyd','02-14':'valentine'})[key.slice(5)]||(d.day100===key?'d100':''),plan=(kind,leave,bell,to,from)=>({kind,leave,bell,to,start:from,end:bell+after,club:kind==='school'?clubk:'',holiday,wake:leave-(d.wakeLead||60)*AM_M});
   if(e&&e.kind==='camp')return plan('camp',at(e.at)-(d.lead||15)*AM_M,at(e.at),e.name||'camp',start);
   if(school)return plan('school',at(d.school.leave),at(d.school.bell),'school',start);
   if(e){const bell=at(e.at),leave=bell-(d.ballLead||20)*AM_M,open=leave-AM_H<=easy?start:leave-AM_H;
@@ -502,7 +507,19 @@ const amNewYear=()=>{
   const spark=`<g class="lspark" fill="#FFE27A">`+[[260,70,0],[540,60,.6],[720,82,1.1],[120,170,.3]].map(([x,y,dl])=>`<path d="M0-5L1.3-1.3L5 0L1.3 1.3L0 5L-1.3 1.3L-5 0L-1.3-1.3Z" style="animation-delay:${dl}s" transform="translate(${x} ${y})"/>`).join('')+`</g>`;
   return bunt+amFw(190,142,'#F2B64E',-.2)+amFw(470,96,'#1696AA',-1.3)+amFw(748,150,'#C8102E',-2.1)+amFw(872,112,'#6B3F8F',-.7)+conf+spark;
 };
-const AM_HOLIDAY={nye:amNewYear,nyd:amNewYear};
+const amHeart=(x,y,s,c,dl)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="heart" style="animation-delay:${dl}s"><path d="M0 7C-9-2-15-6-15-13A7 7 0 0 1 0-9A7 7 0 0 1 15-13C15-6 9-2 0 7Z" fill="${c}"/><path d="M-6-9A4 4 0 0 1-2-11" stroke="#fff" stroke-width="1.6" fill="none" opacity=".5" stroke-linecap="round"/></g></g>`;
+const amValentine=()=>{
+  const line=`<path d="M0 50H960" stroke="#C86B8A" stroke-width="2"/>`+[...Array(13)].map((_,i)=>{const x=40+i*72,c=['#C8102E','#E8608A','#F2A0B8'][i%3];return `<g transform="translate(${x} 60)"><path d="M0-10V0" stroke="#C86B8A" stroke-width="1.5"/><g transform="scale(.8)"><path d="M0 7C-9-2-15-6-15-13A7 7 0 0 1 0-9A7 7 0 0 1 15-13C15-6 9-2 0 7Z" fill="${c}"/></g></g>`}).join('');
+  const sky=amHeart(150,150,1.3,'#C8102E',-.2)+amHeart(360,112,1,'#E8608A',-1)+amHeart(560,162,1.5,'#C8102E',-.6)+amHeart(720,120,1.1,'#E8608A',-1.6)+amHeart(862,172,.9,'#F2A0B8',-.4)+amHeart(262,200,.8,'#E8608A',-1.2);
+  const spark=`<g class="lspark" fill="#FFD1DE">`+[[460,80,0],[640,70,.7],[120,100,1.1],[806,100,.4]].map(([x,y,dl])=>`<path d="M0-5L1.3-1.3L5 0L1.3 1.3L0 5L-1.3 1.3L-5 0L-1.3-1.3Z" style="animation-delay:${dl}s" transform="translate(${x} ${y})"/>`).join('')+`</g>`;
+  return line+sky+spark;
+};
+const amDay100=()=>{
+  const bal=(x,y,s,c,dl,ch)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="balloon" style="animation-delay:${dl}s"><path d="M0 22C-3 28-7 30-7 36" fill="none" stroke="#B9B6AC" stroke-width="1.5"/><ellipse rx="18" ry="22" fill="${c}"/><path d="M0 22L-4 15H4Z" fill="${c}"/><ellipse cx="-6" cy="-7" rx="4" ry="6" fill="#fff" opacity=".35"/>${ch?`<text y="7" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="24" fill="#fff">${ch}</text>`:''}</g></g>`;
+  const conf=`<g class="conf">`+[[118,122,'#C8102E',0],[352,100,'#2B4C7E',.5],[648,110,'#1E7F5C',.3],[822,152,'#F2B64E',.8],[502,90,'#6B3F8F',1],[732,192,'#1696AA',.2]].map(([x,y,c,dl])=>`<rect x="${x}" y="${y}" width="10" height="14" rx="2" fill="${c}" style="animation-delay:${dl}s"/>`).join('')+`</g>`;
+  return bal(140,122,1.1,'#C8102E',-.2,'1')+bal(212,108,1.1,'#2B4C7E',-.9,'0')+bal(284,122,1.1,'#1E7F5C',-1.5,'0')+bal(772,118,1,'#F2B64E',-.5)+bal(842,142,.9,'#6B3F8F',-1.2)+conf;
+};
+const AM_HOLIDAY={nye:amNewYear,nyd:amNewYear,valentine:amValentine,d100:amDay100};
 const AM_SCENE=(kind,club,bar,w,holiday)=>`<svg class="scene" viewBox="0 0 960 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <g class="stars" fill="#fff"><circle cx="90" cy="110" r="3"/><circle cx="190" cy="190" r="2"/><circle cx="300" cy="86" r="2.5"/><circle cx="640" cy="92" r="2"/><circle cx="742" cy="170" r="3"/><circle cx="872" cy="120" r="2.5"/><circle cx="46" cy="230" r="2"/><circle cx="820" cy="238" r="2"/><path d="M842 92A28 28 0 1 0 866 128A24 24 0 0 1 842 92Z" transform="translate(-20 60)"/></g>
 ${amSky(w)}<g data-sun><circle r="46" fill="#FFF0B8"/></g>
@@ -526,7 +543,7 @@ function amNum(st){const x=st.left;
   if(st.s<4){const q=Math.ceil(x/1e3);return [Math.floor(q/3600)+':'+p2(Math.floor(q/60)%60)+':'+p2(q%60),'']}
   return [Math.floor(x/AM_M)+':'+p2(Math.floor(x/1e3)%60),'.'+p2(Math.floor(x/10)%100)]}
 function amText(st,p,d,done){if(st.leaveNow)return ['LEAVE NOW!','Shoes, bags \u2014 out the door, '+d.kids+'!'];const go='until we leave for '+p.to,hi=`Good morning,<br>${d.kids}!`,W={school:['The bell rings in','The bell just rang'],camp:['Camp starts in','Camp has started'],ball:['The game starts in','Game time!']}[p.kind];
-  if(st.easy){if(p.holiday==='nye')return ['New Year\u2019s Eve!','So long, 2026! \ud83c\udf86'];if(p.holiday==='nyd')return ['Happy New Year!','Hello, 2027! \ud83c\udf89'];return [hi,'Enjoy your morning!'+(p.later?'<br>'+p.later:'')];}
+  if(st.easy){if(p.holiday==='nye')return ['New Year\u2019s Eve!','So long, 2026! \ud83c\udf86'];if(p.holiday==='nyd')return ['Happy New Year!','Hello, 2027! \ud83c\udf89'];if(p.holiday==='valentine')return ['Happy<br>Valentine\u2019s Day!','Lots of love, '+d.kids+'! \ud83d\udc96'];return [hi,'Enjoy your morning!'+(p.later?'<br>'+p.later:'')];}
   const cl={chess:'It’s chess day,',robot:'It’s robotics day,',library:'It’s library day,'}[p.club],top=p.kind==='camp'?`${d.kids},<br>camp day!`:cl?`${cl}<br>${d.kids}!`:hi,need=p.bar&&!done?'Breakfast and teeth first!':'Almost time to go!';
   return [[p.start>=p.leave-AM_H?'':top,go],[top,go],['',go],['',go],['',need],['',p.kind==='camp'?'Shoes on, ninjas!':p.kind==='ball'?'Shoes on! Grab your water!':p.club==='chess'?'Shoes, backpacks, chess set!':p.club==='library'?'Library books in your bag!':'Shoes on! Backpacks on!'],['Running late!',W[st.rang?1:0]]][st.s]}
 /* The checklist: each boy taps his own two. ck is a list of finished ids, such as "0b" (first boy, breakfast). */
@@ -534,7 +551,7 @@ const AM_ICON={b:'<svg viewBox="0 0 32 32"><path d="M3 15H29C29 24 23 28 16 28S3
 const AM_DONE='<svg viewBox="0 0 32 32"><path d="M6 17L13 24L26 8" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function amBar(d,ck){return d.kids.split(' and ').map((k,i)=>{const all=ck.includes(i+'b')&&ck.includes(i+'t');
   return `<div class="who w${i}"><b>${k}${all?'<svg viewBox="0 0 24 24"><path d="M12 1L15.4 8.4L23.4 9.3L17.4 14.7L19.1 22.6L12 18.6L4.9 22.6L6.6 14.7L.6 9.3L8.6 8.4Z" fill="#FFD23F"/></svg>':''}</b>${[['b','Breakfast'],['t','Teeth']].map(([x,l])=>{const y=ck.includes(i+x);return `<button data-ck="${i+x}" aria-pressed="${y}" aria-label="${k}, ${l.toLowerCase()}"><i>${y?AM_DONE:''}</i>${AM_ICON[x]}${l}</button>`}).join('')}</div>`}).join('')}
-function amTop(st,p,d){if(p.holiday==='nye')return '<span class="tag">\ud83c\udf86 New Year\u2019s Eve</span>';if(p.holiday==='nyd')return '<span class="tag">\ud83c\udf89 Happy New Year!</span>';if(st.easy)return '';
+function amTop(st,p,d){if(p.holiday==='nye')return '<span class="tag">\ud83c\udf86 New Year\u2019s Eve</span>';if(p.holiday==='nyd')return '<span class="tag">\ud83c\udf89 Happy New Year!</span>';if(p.holiday==='valentine')return '<span class="tag">\ud83d\udc96 Valentine\u2019s Day</span>';if(p.holiday==='d100')return st.s<2?'Good morning!':'<span class="tag">\ud83d\udcaf 100th Day of School!</span>';if(st.easy)return '';
   if(p.kind==='camp')return '<span class="tag camp">Octo Ninja Camp!</span>';
   if(p.club==='chess')return `<span class="tag">${st.s<2?'':'Chess day! '}Bring your chess set</span>`;
   if(p.club==='robot')return st.s<2?'Good morning!':'<span class="tag">Robotics day!</span>';
