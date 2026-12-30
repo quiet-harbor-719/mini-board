@@ -361,7 +361,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 {
 /* Nothing personal is in this file. The board's content arrives in feed.json, encrypted;
    the key is made on the display from the code typed at setup and never leaves it. */
-const APP='6986914f93',PREVIEW=null;
+const APP='f44e1e7518',PREVIEW=null;
 let FACES=[],people=['',''],made=0,morning=null;
 const $=id=>document.getElementById(id),deck=$('deck');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -939,8 +939,11 @@ function dadStep(now){const p=FACES.length?dadDay(morning&&morning.dad,now):null
   if(dadSlide&&(cur!==0||!here))dadSlide=false;else if(dadSlide&&now-here>=DAD_PARTY){dadSlide=false;go(1)}
   const st=dadState(p,now,here);dadPaint(el,st,p,dadWeather(p,now),dadDinner());const c=el.querySelector('.clk');if(c&&!c.firstChild)clock();
   return cur!==0?500:st.s==='c'||st.s==='d'?33:200}
-let _ac;function _AC(){try{_ac=_ac||new (window.AudioContext||window.webkitAudioContext)();if(_ac.state==='suspended')_ac.resume()}catch(e){}return _ac}
-function dadHomeSound(){const ac=_AC();if(!ac)return;const t0=ac.currentTime;[[523.25,0],[659.25,.12],[783.99,.24],[1046.5,.38]].forEach(([f,dt])=>{const t=t0+dt,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.55)})}
+/* Keep the shared audio context warm: resume it on every touch so the first chime of a
+   session (e.g. tapping "Dad's home" with no earlier tap) isn't lost to a cold context. */
+function mbWarm(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;amAC=amAC||new AC();if(amAC.state==='suspended')amAC.resume()}catch(e){}}
+addEventListener('pointerdown',mbWarm,{passive:true,capture:true});
+function dadHomeSound(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;amAC=amAC||new AC();const ac=amAC,play=()=>{const t0=ac.currentTime;[[523.25,0],[659.25,.12],[783.99,.24],[1046.5,.38]].forEach(([f,dt])=>{const t=t0+dt,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.55)})};if(ac.state==='suspended')ac.resume().then(play,play);else play()}catch(e){}}
 document.addEventListener('click',e=>{const h=e.target.closest('[data-dad]');if(!h)return;const y=h.dataset.dad==='yes';if(y)dadHomeSound();dadHere(y?Date.now():0);dadIn=dadSlide=y;poke();amTick()});
 function amTick(){clearTimeout(amT);const now=Date.now();let wait=1e3,st=null;
   if(morning&&!document.hidden){const p=amDay(morning,now,amOff);st=now<amAway?null:amState(p,now);
