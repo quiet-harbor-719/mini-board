@@ -275,6 +275,32 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 .gusrun .leg,.gusrun .leg2{transform-box:fill-box;transform-origin:center top}
 .gusrun .leg{animation:gusLegA .19s linear infinite}
 .gusrun .leg2{animation:gusLegB .19s linear infinite}
+
+/* ---- Mystery Balloon ---- */
+.am .mball{position:absolute;left:calc(var(--u)*14);right:calc(var(--u)*14);bottom:calc(var(--u)*82);height:0;z-index:7;pointer-events:none}
+.am .mb{position:absolute;bottom:0;width:calc(var(--u)*64);height:calc(var(--u)*92);margin-left:calc(var(--u)*-32);cursor:pointer;pointer-events:auto;transform-origin:50% 100%}
+.am .mb0{left:25%}.am .mb1{left:75%}
+.am .mb svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 calc(var(--u)*5) calc(var(--u)*5) rgba(0,0,0,.28))}
+.am .mb.inflate{animation:mbInflate .6s cubic-bezier(.34,1.56,.64,1) both}
+.am .mb.float{animation:mbFloat 3.4s ease-in-out infinite}
+@keyframes mbInflate{0%{transform:scale(.06);opacity:.2}60%{transform:scale(1.12);opacity:1}80%{transform:scale(.95)}100%{transform:scale(1)}}
+@keyframes mbFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(calc(var(--u)*-11)) rotate(4deg)}}
+.am .mpage{position:absolute;inset:0;z-index:20;background:linear-gradient(#FFF7EA,#FFE9D6);color:#20303a;display:flex;flex-direction:column;font-family:var(--disp)}
+.am .mpage[hidden]{display:none}
+.am .mbbar{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--u)*14) calc(var(--u)*20)}
+.am .mbback{all:unset;cursor:pointer;background:#fff;border:calc(var(--u)*2) solid #e6dcc8;border-radius:999px;padding:calc(var(--u)*7) calc(var(--u)*18);font:700 calc(var(--u)*22)/1 var(--disp);color:#7a6a4e}
+.am .mbday{font:800 calc(var(--u)*20)/1 var(--disp);letter-spacing:.03em;text-transform:uppercase;color:var(--mbc,#0A8a9d)}
+.am .mbstage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:calc(var(--u)*20);padding:0 calc(var(--u)*40) calc(var(--u)*26)}
+.am .mbkind{font:800 calc(var(--u)*20)/1 var(--disp);letter-spacing:.08em;text-transform:uppercase;opacity:.5}
+.am .mbq{font:700 calc(var(--u)*42)/1.14 var(--disp);max-width:92%}
+.am .mbq.reb{font-size:calc(var(--u)*72);letter-spacing:calc(var(--u)*6)}
+.am .mbhint{font:600 calc(var(--u)*22)/1 var(--disp);opacity:.55;margin-top:calc(var(--u)*-8)}
+.am .mbopts{display:flex;flex-wrap:wrap;gap:calc(var(--u)*14);justify-content:center}
+.am .mbopt{all:unset;cursor:pointer;background:#fff;border:calc(var(--u)*3) solid #EAD9BE;border-radius:calc(var(--u)*16);padding:calc(var(--u)*14) calc(var(--u)*28);font:700 calc(var(--u)*30)/1 var(--disp);color:#20303a}
+.am .mbopt.right{background:#2FA76A;border-color:#2FA76A;color:#fff;opacity:1!important}
+.am .mbopt.wrong{background:#F7E0E0;border-color:#E2A3A3}
+.am .mbreveal{all:unset;cursor:pointer;background:var(--mbc,#0FAEC6);color:#fff;border-radius:999px;padding:calc(var(--u)*14) calc(var(--u)*32);font:800 calc(var(--u)*28)/1 var(--disp);box-shadow:0 calc(var(--u)*5) 0 rgba(0,0,0,.12)}
+.am .mbans{font:800 calc(var(--u)*36)/1.12 var(--disp);color:#1E7F5C;max-width:92%}
 /* ---- Dad's drive home ---- */
 .am.dad[data-s="a"]{--bg:#A9DDF3;--fg:#18202C}.am.dad[data-s="b"]{--bg:#FFD23F;--fg:#18202C}.am.dad[data-s="c"]{--bg:#BFE255;--fg:#18202C}.am.dad[data-s="d"]{--bg:#3FC667;--fg:#18202C}
 .am.dad[data-s="late"]{--bg:#FF9F5A;--fg:#18202C}.am.dad[data-s="home"]{--bg:#2B3A8C;--fg:#fff}
@@ -335,7 +361,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 {
 /* Nothing personal is in this file. The board's content arrives in feed.json, encrypted;
    the key is made on the display from the code typed at setup and never leaves it. */
-const APP='21128dcf85',PREVIEW=null;
+const APP='6986914f93',PREVIEW=null;
 let FACES=[],people=['',''],made=0,morning=null;
 const $=id=>document.getElementById(id),deck=$('deck');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -660,7 +686,7 @@ function amFly(el,i,from,all){
 function amPaint(el,st,p,d,ck,w){const wk=w?w.t+w.p+w.s+(w.warm?1:0):'';ck=ck||[];p.bar=new Date(p.start).getHours()<12;const done=ck.length>=4;const themed=p.kind==='camp'||p.club==='library'||!!p.holiday;
   const sig=wk+(done&&st.s===4?'d':'')+st.s+(st.rang?'r':'')+(st.leaveNow?'L':'')+p.leave+p.kind+p.club+(p.holiday||'');
   if(el._am!==sig){const keep=el._sc===p.leave+p.kind+p.club+wk+(p.holiday||'');el._am=sig;el.dataset.s=st.s;el.dataset.ln=st.leaveNow?'1':'';el.dataset.theme=themed?'1':'';
-    if(!keep){el._sc=p.leave+p.kind+p.club+wk+(p.holiday||'');el.dataset.w=w?w.t+' '+(w.p||'dry')+' '+w.s:'';el.innerHTML=AM_SCENE(p.kind,p.club,p.bar,w,p.holiday)+'<div class="top"><b></b><span class="clk"></span></div><div class="wear" role="img" aria-label="Wear today: '+amWearList(w).join(', ')+'">'+amWearList(w).map(k=>'<svg viewBox="0 0 32 32">'+AM_WEAR[k]+'</svg>').join('')+'</div><div class="mid"></div><div class="cks" role="group" aria-label="Morning checklist"></div><div class="wframe" aria-hidden="true"></div><div class="wbar" hidden></div>';el.classList.toggle('nb',!p.bar);el._ck=null}
+    if(!keep){el._sc=p.leave+p.kind+p.club+wk+(p.holiday||'');el.dataset.w=w?w.t+' '+(w.p||'dry')+' '+w.s:'';el.innerHTML=AM_SCENE(p.kind,p.club,p.bar,w,p.holiday)+'<div class="top"><b></b><span class="clk"></span></div><div class="wear" role="img" aria-label="Wear today: '+amWearList(w).join(', ')+'">'+amWearList(w).map(k=>'<svg viewBox="0 0 32 32">'+AM_WEAR[k]+'</svg>').join('')+'</div><div class="mid"></div><div class="cks" role="group" aria-label="Morning checklist"></div><div class="mball" aria-hidden="true"></div><div class="wframe" aria-hidden="true"></div><div class="wbar" hidden></div><div class="mpage" hidden></div>';el.classList.toggle('nb',!p.bar);el._ck=null}
     const [h,s]=amText(st,p,d,done),num='<div class="num" role="timer"><span class="mn" style="display:flex"></span><span class="fr"></span></div>',say=`<div class="say2">${s}</div>`;
     el.querySelector('.top b').innerHTML=amTop(st,p,d);
     el.querySelector('.mid').innerHTML=(h?`<h1>${h}</h1>`:'')+(st.easy?say:st.s===6?say+num:num+say);el._a=el._b=null}
@@ -683,7 +709,121 @@ function amPaint(el,st,p,d,ck,w){const wk=w?w.t+w.p+w.s+(w.warm?1:0):'';ck=ck||[
   const wb=el.querySelector('.wbar');if(wb){wb.hidden=!wks;if(wks){const mm=Math.max(0,Math.ceil((st.wleft||0)/AM_M)),cd=Math.floor(mm/60)+':'+p2(mm%60),tx=st.wake==='ok'?'\u2600\ufe0f You can wake Mom &amp; Dad!':st.wake==='dadok'?'\u2600\ufe0f Safe to wake Dad \u00b7 let Mom sleep in \ud83c\udf3f':st.wake==='rest'?'\ud83d\ude34 Let Mom &amp; Dad rest':'\ud83d\ude34 Let Mom &amp; Dad sleep \u00b7 '+cd;if(wb._t!==tx){wb._t=tx;wb.innerHTML=tx}}}
   /* Safety net: a boy's earned star must never stay hidden. amFly hides it during the fly and reveals it on landing; if that animation stalls (some kiosk WebViews), reveal it anyway. */
   if(p.bar){const cvx=el.querySelector('canvas.fx'),nowp=(window.performance&&performance.now)?performance.now():Date.now(),live=!!(cvx&&cvx._on&&cvx._beat&&nowp-cvx._beat<500);
-    [0,1].forEach(i=>{const svg=el.querySelector('.w'+i+' b svg');if(!svg||svg.style.visibility!=='hidden')return;if(!(live&&cvx._s&&cvx._s.some(s=>s.i===i&&!s.b&&s.t<1)))svg.style.visibility=''})}}
+    [0,1].forEach(i=>{const svg=el.querySelector('.w'+i+' b svg');if(!svg||svg.style.visibility!=='hidden')return;if(!(live&&cvx._s&&cvx._s.some(s=>s.i===i&&!s.b&&s.t<1)))svg.style.visibility=''})}
+  if(p.bar)mbSync(el,ck);else{const _l=el.querySelector('.mball');if(_l&&_l.firstChild)_l.innerHTML=''}}
+/* ===== Mystery Balloon =====
+   Each boy who finishes his checklist earns a balloon that floats up by his name.
+   Tap it to pop open a tap-only puzzle — one TYPE a day (shared flavor), a DIFFERENT
+   item for each boy. No typing, no spelling: multiple-choice or tap-to-reveal only.
+   Content is deterministic from the date, so it's the same all morning, survives a
+   reload, and never touches the calendar (nothing private can leak in). */
+const MB_COL=['#0FAEC6','#C8102E'];
+const MB_LABEL={riddle:'What am I?',rebus:'Rebus',code:'Secret code',odd:'Odd one out',joke:'Giggle of the day'};
+const MB_DECK={
+ riddle:[
+  {q:'I have hands but cannot clap, and a face but cannot smile. What am I?',o:['A clock','A glove','A mirror'],c:0},
+  {q:'The more you take, the more you leave behind. What am I?',o:['Footsteps','Crumbs','Photos'],c:0},
+  {q:'I’m full of keys but can’t open a single door. What am I?',o:['A piano','A map','A jail'],c:0},
+  {q:'What has to be broken before you can use it?',o:['An egg','A pencil','A promise'],c:0},
+  {q:'I go up but never come down. What am I?',o:['Your age','A balloon','A kite'],c:0},
+  {q:'I’m tall when I’m young and short when I’m old. What am I?',o:['A candle','A tree','A giraffe'],c:0},
+  {q:'What has a neck but no head?',o:['A bottle','A turtle','A shirt'],c:0},
+  {q:'What has one eye but cannot see?',o:['A needle','A storm','A potato'],c:0},
+  {q:'What gets wetter the more it dries?',o:['A towel','A sponge','An umbrella'],c:0},
+  {q:'What has legs but never walks?',o:['A table','A snake','A road'],c:0},
+  {q:'What has a thumb and four fingers but is not alive?',o:['A glove','A hand','A clock'],c:0},
+  {q:'What can you catch but never throw?',o:['A cold','A ball','A fish'],c:0},
+ ],
+ rebus:[
+  {q:'🐝 ➕ 4',o:['Before','Busy','Button'],c:0},
+  {q:'👁️ ❤️ 🐑',o:['I love you','Eye see ewe','Lovely sheep'],c:0},
+  {q:'🌧️ ➕ 🏹',o:['Rainbow','Raincoat','Sunbeam'],c:0},
+  {q:'🌞 ➕ 🌸',o:['Sunflower','Sunshine','Flowerpot'],c:0},
+  {q:'⭐ ➕ 🐟',o:['Starfish','Goldfish','Nightfish'],c:0},
+  {q:'🔥 ➕ 🪰',o:['Firefly','Campfire','Hot bug'],c:0},
+  {q:'🦶 ➕ 🏀',o:['Football','Footprint','Basketball'],c:0},
+  {q:'🐻 ➕ 🦶',o:['Barefoot','Bear paw','Bear hug'],c:0},
+  {q:'🌙 ➕ 🚶',o:['Moonwalk','Nighttime','Moonlight'],c:0},
+  {q:'🧁 ➕ 🍰',o:['Cupcake','Birthday','Dessert'],c:0},
+ ],
+ code:[
+  {q:'3-1-20',o:['CAT','COW','CUP'],c:0,n:'A=1, B=2, C=3…'},
+  {q:'4-15-7',o:['DOG','DEN','DIG'],c:0,n:'A=1, B=2, C=3…'},
+  {q:'19-21-14',o:['SUN','SKY','SEA'],c:0,n:'A=1, B=2, C=3…'},
+  {q:'19-20-1-18',o:['STAR','STOP','SNOW'],c:0,n:'A=1, B=2, C=3…'},
+  {q:'2-15-15-11',o:['BOOK','BOOT','BALL'],c:0,n:'A=1, B=2, C=3…'},
+  {q:'6-9-19-8',o:['FISH','FROG','FIRE'],c:0,n:'A=1, B=2, C=3…'},
+  {q:'3-1-11-5',o:['CAKE','CARD','COKE'],c:0,n:'A=1, B=2, C=3…'},
+  {q:'13-15-15-14',o:['MOON','MOOD','MANE'],c:0,n:'A=1, B=2, C=3…'},
+  {q:'7-15-1-20',o:['GOAT','GOAL','GLAD'],c:0,n:'A=1, B=2, C=3…'},
+  {q:'18-15-2-15-20',o:['ROBOT','RIVER','ROUND'],c:0,n:'A=1, B=2, C=3…'},
+ ],
+ odd:[
+  {q:'Which one does NOT belong?',o:['Dog','Cat','Apple'],c:2},
+  {q:'Which one does NOT belong?',o:['Red','Blue','Table'],c:2},
+  {q:'Which one does NOT belong?',o:['Shoe','Sock','Spoon'],c:2},
+  {q:'Which one does NOT belong?',o:['Rain','Snow','Rock'],c:2},
+  {q:'Which one does NOT belong?',o:['Car','Bus','Banana'],c:2},
+  {q:'Which one does NOT belong?',o:['Three','Seven','Purple'],c:2},
+  {q:'Which one does NOT belong?',o:['Lion','Tiger','Carrot'],c:2},
+  {q:'Which one does NOT belong?',o:['Guitar','Drum','Pizza'],c:2},
+  {q:'Which one does NOT belong?',o:['Circle','Square','Monday'],c:2},
+  {q:'Which one does NOT belong?',o:['Apple','Grape','Hammer'],c:2},
+ ],
+ joke:[
+  {q:'Why did the teddy bear say no to dessert?',a:'Because she was already stuffed! 🧸',r:1},
+  {q:'What do you call a fish wearing a bowtie?',a:'So-fish-ticated! 🐟',r:1},
+  {q:'Why did the cookie go to the doctor?',a:'It was feeling crumby! 🍪',r:1},
+  {q:'What has ears but cannot hear?',a:'A cornfield! 🌽',r:1},
+  {q:'Why don’t eggs tell jokes?',a:'They’d crack each other up! 🥚',r:1},
+  {q:'What do you call a sleeping dinosaur?',a:'A dino-snore! 🦕',r:1},
+  {q:'Why did the banana go to the party?',a:'Because it was a-peel-ing! 🍌',r:1},
+  {q:'What is a vampire’s favorite fruit?',a:'A neck-tarine! 🧛',r:1},
+  {q:'How does the ocean say hello?',a:'It waves! 🌊',r:1},
+  {q:'What do you call a bear with no teeth?',a:'A gummy bear! 🐻',r:1},
+ ],
+};
+const MB_TYPES=Object.keys(MB_DECK);
+function mbPerm(n,seed){const a=[];for(let i=0;i<n;i++)a.push(i);let s=(seed>>>0)||1;for(let i=n-1;i>0;i--){s=(Math.imul(s,1103515245)+12345)>>>0;const j=s%(i+1);const t=a[i];a[i]=a[j];a[j]=t}return a}
+function mbDayNum(now){const d=new Date(now);return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
+/* today's card for boy i: pick the day's type (rotating, shuffled each cycle), then a
+   distinct item per boy, then shuffle the options so the answer isn't always in the same spot. */
+function mbCard(now,i){const dn=mbDayNum(now),L=MB_TYPES.length,to=mbPerm(L,7+Math.floor(dn/L)),type=MB_TYPES[to[dn%L]],bank=MB_DECK[type],n=bank.length,pm=mbPerm(n,type.charCodeAt(0)*131+11),a=pm[(dn*2)%n],b=pm[(dn*2+1)%n],idx=i?b:a;
+  const card=Object.assign({type,label:MB_LABEL[type]},bank[idx]);
+  if(card.o){const ord=mbPerm(card.o.length,dn*7+idx*13+(i?5:0)),opts=ord.map(k=>card.o[k]);card.c=ord.indexOf(card.c);card.o=opts}
+  return card}
+function mbBalloonSVG(c){return '<svg viewBox="0 0 70 100">'
+ +'<path d="M35 64C35 72 32 80 35 100" fill="none" stroke="#fff" stroke-width="2" opacity=".85"/>'
+ +'<ellipse cx="35" cy="32" rx="29" ry="33" fill="'+c+'" stroke="#fff" stroke-width="3"/>'
+ +'<path d="M35 65l-6 7h12z" fill="'+c+'" stroke="#fff" stroke-width="2"/>'
+ +'<ellipse cx="25" cy="21" rx="7" ry="11" fill="#fff" opacity=".45"/>'
+ +'<text x="35" y="42" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="30" fill="#fff">?</text></svg>'}
+/* sounds share the board's AudioContext (amAC) and stay silent during the dark hours */
+function mbTone(f,to,dur,type,at){const ac=amAC,t=ac.currentTime+(at||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.26,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.03)}
+function mbSound(kind){try{if(document.body.classList.contains('dark'))return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;amAC=amAC||new AC();if(amAC.state==='suspended')amAC.resume();const ac=amAC,t=ac.currentTime;
+ if(kind==='pop'){const len=Math.floor(ac.sampleRate*.09),buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);const nz=ac.createBufferSource();nz.buffer=buf;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1200;bp.Q.value=.7;const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.7,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.09);nz.connect(bp);bp.connect(g);g.connect(ac.destination);nz.start(t);nz.stop(t+.1);mbTone(440,140,.1,'sine')}
+ else if(kind==='fly')mbTone(320,1300,.5,'sine');
+ else if(kind==='right'){mbTone(659.25,0,.3,'triangle');mbTone(880,0,.3,'triangle',.1);mbTone(1174.7,0,.34,'triangle',.2)}
+}catch(e){}}
+/* keep each boy's balloon in sync with whether he's finished: inflate on earn, fly off on undo */
+function mbSync(el,ck){const lay=el.querySelector('.mball');if(!lay)return;
+ /* hold the balloon until the star has landed and any fireworks have finished (the fx
+    canvas goes idle); a short liveness timeout lets it appear if that animation stalls. */
+ const cvx=el.querySelector('canvas.fx'),now=(window.performance&&performance.now)?performance.now():Date.now(),celebrating=!!(cvx&&cvx._on&&cvx._beat&&now-cvx._beat<500);
+ [0,1].forEach(i=>{const earned=ck.indexOf(i+'b')>=0&&ck.indexOf(i+'t')>=0,have=lay.querySelector('.mb'+i);
+  if(earned&&!have){if(celebrating)return;const b=document.createElement('div');b.className='mb mb'+i+' inflate';b.setAttribute('data-mb',i);b.innerHTML=mbBalloonSVG(MB_COL[i]);
+    b.addEventListener('animationend',e=>{if(e.animationName==='mbInflate'){b.classList.remove('inflate');b.classList.add('float')}});lay.appendChild(b)}
+  else if(!earned&&have){have.classList.remove('float');have.removeAttribute('data-mb');mbSound('fly');
+    have.animate([{transform:'translateY(0) rotate(0deg)',opacity:1},{transform:'translateY(-120%) rotate(-7deg)',opacity:1,offset:.14},{transform:'translateY(-950%) rotate(12deg)',opacity:0}],{duration:950,easing:'cubic-bezier(.4,0,.75,1)'}).onfinish=()=>{try{have.remove()}catch(e){}}}})}
+/* open the activity page for boy i */
+function mbOpen(el,i){const page=el.querySelector('.mpage');if(!page)return;const c=mbCard(Date.now(),i);
+  const name=((morning&&morning.kids||'').split(' and ')[i]||'').trim();mbSound('pop');
+  const body=c.r?'<button class="mbreveal" data-mbreveal>Reveal</button><div class="mbans" hidden>'+esc(c.a)+'</div>'
+    :'<div class="mbopts">'+c.o.map((o,j)=>'<button class="mbopt" data-mbopt="'+j+'">'+esc(o)+'</button>').join('')+'</div>';
+  page.innerHTML='<div class="mbbar"><button class="mbback" data-mbback>\u2039 Back</button><span class="mbday">'+esc(name)+' \u00b7 '+esc(c.label)+'</span></div>'
+    +'<div class="mbstage"><div class="mbkind">'+esc(c.label)+'</div><div class="mbq'+(c.type==='rebus'?' reb':'')+'">'+esc(c.q)+'</div>'
+    +(c.n?'<div class="mbhint">'+esc(c.n)+'</div>':'')+body+'</div>';
+  page.dataset.c=c.c==null?'':c.c;page.style.setProperty('--mbc',MB_COL[i]);page.hidden=false}
 /* ---- the afternoon countdown: how long until Dad gets home ----
    c: {from, home, until, off: [dates], days: {date: a different time, or 'off'}}, times as HH:MM. Weekdays, plus any day listed. */
 function dadDay(c,now){if(!c)return null;const t=new Date(now),at=s=>{const p=s.split(':');return new Date(t.getFullYear(),t.getMonth(),t.getDate(),+p[0],+p[1]).getTime()};
@@ -826,6 +966,14 @@ $('nite').addEventListener('click',()=>{amAway=Date.now()+AM_BACK;ahead=0;menu=f
 function amSize(){document.documentElement.style.setProperty('--au',Math.min(innerWidth/960,innerHeight/480)+'px')}
 addEventListener('resize',amSize);amSize();
 $('am').addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(!b)return;const k=b.dataset.ck,v=amCk();amCk(v.includes(k)?v.filter(x=>x!==k):v.concat(k));amTick()});
+/* ---- mystery balloon: open its puzzle page, answer by tapping ---- */
+$('am').addEventListener('click',e=>{const el=$('am');
+  const bk=e.target.closest('[data-mbback]');if(bk){const pg=el.querySelector('.mpage');if(pg)pg.hidden=true;return}
+  const op=e.target.closest('[data-mbopt]');if(op){const pg=el.querySelector('.mpage'),cor=+pg.dataset.c,j=+op.dataset.mbopt;
+    if(j===cor){op.classList.add('right');mbSound('right');pg.querySelectorAll('.mbopt').forEach(x=>{if(x!==op)x.style.opacity=.4})}
+    else{op.classList.add('wrong');op.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:280});setTimeout(()=>op.classList.remove('wrong'),380)}return}
+  const rv=e.target.closest('[data-mbreveal]');if(rv){const pg=el.querySelector('.mpage'),an=pg.querySelector('.mbans');if(an)an.hidden=false;rv.style.display='none';mbSound('right');return}
+  const mb=e.target.closest('[data-mb]');if(mb){mbOpen(el,+mb.dataset.mb)}});
 /* Swipe the countdown aside to use the board; it comes back after 20 quiet seconds. */
 function amAside(){amAway=Date.now()+AM_BACK;amTick()}
 let amX=null;$('amw').addEventListener('pointerdown',e=>{amX=[e.clientX,e.clientY]});
