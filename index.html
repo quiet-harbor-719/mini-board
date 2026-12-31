@@ -361,7 +361,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 {
 /* Nothing personal is in this file. The board's content arrives in feed.json, encrypted;
    the key is made on the display from the code typed at setup and never leaves it. */
-const APP='f44e1e7518',PREVIEW=null;
+const APP='c19179fbd6',PREVIEW=null;
 let FACES=[],people=['',''],made=0,morning=null;
 const $=id=>document.getElementById(id),deck=$('deck');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -479,7 +479,7 @@ const AM_H=36e5,AM_M=6e4;
 function amDay(d,now,off){
   const t=new Date(now),n=Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/864e5,key=new Date(n*864e5).toISOString().slice(0,10);
   const at=s=>{const p=s.split(':');return new Date(t.getFullYear(),t.getMonth(),t.getDate(),+p[0],+p[1]).getTime()};
-  const w=new Date(n*864e5).getUTCDay(),e=(d.events||[]).find(x=>x.d===key),school=w%6&&key<=d.school.until&&!off(n)&&!(d.closed||[]).includes(key),start=at(d.start),after=(d.after||2)*AM_M,easy=at(d.easyEnd||'08:30');
+  const w=new Date(n*864e5).getUTCDay(),e=(d.events||[]).find(x=>x.d===key),school=w%6&&key<=d.school.until&&!off(n)&&!(d.closed||[]).includes(key),start=at(d.start),after=(d.after||2)*AM_M,easy=at('11:00');/* day-off screens run till 11am (overrides the feed's older easyEnd) */
   const club=(d.clubs||[]).find(x=>x.d===key),clubk=club?club.k:(w===(d.libDay==null?5:d.libDay)?'library':''),holiday=({'12-31':'nye','01-01':'nyd','02-14':'valentine'})[key.slice(5)]||(d.day100===key?'d100':'')||(key==='2026-12-30'?'nature':''),plan=(kind,leave,bell,to,from)=>({kind,leave,bell,to,start:from,end:bell+after,club:kind==='school'?clubk:'',holiday,wake:leave-(d.wakeLead||60)*AM_M});
   if(e&&e.kind==='camp')return plan('camp',at(e.at)-(d.lead||15)*AM_M,at(e.at),e.name||'camp',start);
   if(school)return plan('school',at(d.school.leave),at(d.school.bell),'school',start);
