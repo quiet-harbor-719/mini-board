@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Mini-Board</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -361,7 +361,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 {
 /* Nothing personal is in this file. The board's content arrives in feed.json, encrypted;
    the key is made on the display from the code typed at setup and never leaves it. */
-const APP='c19179fbd6',PREVIEW=null;
+const APP='d253ba9e06',PREVIEW=null;
 let FACES=[],people=['',''],made=0,morning=null;
 const $=id=>document.getElementById(id),deck=$('deck');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -983,6 +983,10 @@ let amX=null;$('amw').addEventListener('pointerdown',e=>{amX=[e.clientX,e.client
 addEventListener('pointerup',e=>{if(!amX)return;const dx=e.clientX-amX[0],dy=e.clientY-amX[1];amX=null;if(Math.abs(dx)>innerWidth*.12&&Math.abs(dx)>2*Math.abs(dy)){amAside()}});
 ['pointerdown','touchstart','scroll'].forEach(k=>addEventListener(k,()=>{if(amAway>Date.now())amAway=Date.now()+AM_BACK},{passive:true,capture:true}));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('amw').hidden){amAside()}});
+/* Keep curious little fingers from pinch-zooming the kiosk: block the two-finger gesture
+   while leaving single-finger swipes (the board's own gestures) untouched. */
+addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false,capture:true});
+addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('visibilitychange',amTick);amTick();
 
 /* ---- updates ---- */
