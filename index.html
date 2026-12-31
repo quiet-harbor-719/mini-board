@@ -361,7 +361,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 {
 /* Nothing personal is in this file. The board's content arrives in feed.json, encrypted;
    the key is made on the display from the code typed at setup and never leaves it. */
-const APP='d253ba9e06',PREVIEW=null;
+const APP='60a0eba9f5',PREVIEW=null;
 let FACES=[],people=['',''],made=0,morning=null;
 const $=id=>document.getElementById(id),deck=$('deck');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -387,7 +387,8 @@ const trip=()=>d=>{
   const n=till(d.start),t=today(),on=t>=num(d.start),L=num(d.end)-num(d.start)+1,w=Math.floor(n/7),x=n%7,a=nd(num(d.start)),b=nd(num(d.end));
   const when=`${WD[a.getUTCDay()]}, ${md(d.start)} to ${WD[b.getUTCDay()]}, ${md(d.end)}`,pl=(k,s)=>k+' '+s+(k===1?'':'s');
   const more=n>=14?`<br>That’s ${pl(w,'week')}${x?' and '+pl(x,'day'):''}.`:'';
-  return `<div class="main"><div><div class="big">${on?t-num(d.start)+1:n}<small>${on?'of '+pl(L,'day'):n===1?'day':'days'}</small></div><p class="say"><b>${when}</b>${d.tentative&&!on?' (tentative)':''}<br>${on?'We’re on the trip!':n===1?'Tomorrow!':'Until '+esc(d.line)+'.'+more}</p></div></div>`};
+  const say=on?`<b>${when}</b><br>We’re on the trip!`:n===1?`<b>Tomorrow — ${esc(d.line)}!</b><br>${when}${d.tentative?' (tentative)':''}`:`<b>until ${esc(d.line)}</b><br>${when}${d.tentative?' (tentative)':''}${more}`;
+  return `<div class="main"><div><div class="big">${on?t-num(d.start)+1:n}<small>${on?'of '+pl(L,'day'):n===1?'day':'days'}</small></div><p class="say">${say}</p></div></div>`};
 /* The household day turns over at 3 AM, not midnight. */
 const MORNING=3,slot=()=>({day:today()-(new Date().getHours()<MORNING?1:0)});
 /* Bins go out the evening before a pickup. d.trash comes from the city's schedule, holidays included; outside its dates the usual weekly task stands. */
