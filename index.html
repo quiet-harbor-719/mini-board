@@ -361,7 +361,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 {
 /* Nothing personal is in this file. The board's content arrives in feed.json, encrypted;
    the key is made on the display from the code typed at setup and never leaves it. */
-const APP='60a0eba9f5',PREVIEW=null;
+const APP='5b6362cec0',PREVIEW=null;
 let FACES=[],people=['',''],made=0,morning=null;
 const $=id=>document.getElementById(id),deck=$('deck');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -404,7 +404,11 @@ ops(d){
   /* Meals are dated, copied from Household Ops. Prep is the second person's evening task, except Sunday's, which is shared. */
   const M=(d.meals||[]).filter(m=>num(m.date)===n),prep=M.filter(m=>m.kind==='prep'),din=M.filter(m=>m.kind==='plan');
   const brief=x=>x.length<=30?x:x.split(/;| \(/)[0];
-  const L=prep.map(m=>({t:(wk==='sun'?'':'Prep: ')+brief(m.title),o:wk==='sun'?'shared':'b',b:'eve'})).concat(bins(d,n,wk)),txt=t=>esc(off&&t.alt?t.alt:t.t);
+  let L=prep.map(m=>({t:(wk==='sun'?'':'Prep: ')+brief(m.title),o:wk==='sun'?'shared':'b',b:'eve'})).concat(bins(d,n,wk));const txt=t=>esc(off&&t.alt?t.alt:t.t);
+  /* Cleaning-week tasks: an entry's c flag ('on' = cleaning Fri, 'off' = other Fri, 'prep' = day before)
+     is honored against the biweekly cadence anchored by the a date carried in the data. No names here. */
+  const _anc=(d.tasks||[]).find(t=>t.a&&t.c),_ca=_anc?num(_anc.a):null,_isCl=m=>_ca!=null&&nd(m).getUTCDay()===5&&((((m-_ca)%14)+14)%14)===0,_cT=_isCl(n),_cM=_isCl(n+1);
+  L=L.filter(t=>!t.c||(t.c==='on'?_cT:t.c==='off'?!_cT:t.c==='prep'?_cM:true));
   const free=wk==='fri'||wk==='sat',eat=din.length?din.map(m=>m.title).join(' and '):free?'Free night':'Not planned yet';
   const list=(o,c,b)=>`<ul class="${c}" aria-label="${{am:'Morning',day:'Daytime',eve:'Evening'}[b]}">${L.filter(t=>t.o===o&&t.b===b).map(t=>`<li>${txt(t)}</li>`).join('')}</ul>`;
   const both=L.filter(t=>t.o==='shared'),also=(both.length?`<span><b>Both</b>${both.map(txt).join(' · ')}</span>`:'')+L.filter(t=>t.o==='help').map(t=>`<span><b>${esc(t.v)}</b>${txt(t)}</span>`).join('');
