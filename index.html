@@ -134,8 +134,8 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 .mv>*{position:relative}
 .mv .scene{position:absolute;left:0;bottom:0;width:100%;height:100%}
 .mv .main{grid-template-columns:minmax(0,1fr);align-content:space-between;gap:calc(var(--u)*16);padding:calc(var(--u)*8) 0 calc(var(--u)*4)}
-.mv .mveye{font:700 calc(var(--u)*32)/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:#C9A6EA}
-.mv .mvname{font:700 calc(var(--u)*116)/0.92 var(--disp);margin-top:calc(var(--u)*2)}
+.mv .mveye{display:block;font:700 calc(var(--u)*32)/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:#C9A6EA;margin-top:calc(var(--u)*8)}
+.mv .mvname{font:700 calc(var(--u)*116)/0.92 var(--disp)}
 .mv .mvtix{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*10)}
 .mv .mvtik{background:rgba(255,255,255,.06);border-radius:calc(var(--u)*8);padding:calc(var(--u)*9) calc(var(--u)*12);border-top:calc(var(--u)*5) solid #888;min-width:0}
 .mv .mvtik.on{background:rgba(255,255,255,.15)}
@@ -391,7 +391,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 {
 /* Nothing personal is in this file. The board's content arrives in feed.json, encrypted;
    the key is made on the display from the code typed at setup and never leaves it. */
-const APP='305e83798c',PREVIEW=null;
+const APP='ef613a69a6',PREVIEW=null;
 let FACES=[],people=['',''],made=0,morning=null;
 const $=id=>document.getElementById(id),deck=$('deck');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -438,7 +438,7 @@ movie(d){
   const nx=q[0]||{n:'',c:'#fff'};
   const tix=q.map((p,i)=>`<div class="mvtik${i===0?' on':''}" style="border-top-color:${esc(p.c||'#888')}"><b>${esc(p.n)}</b><span>${p.last?'last: '+esc(p.last):'—'}</span></div>`).join('');
   const lastline=last&&last.t?`Last up: <b>${esc(last.t)}</b> — ${esc(last.by)}’s pick`:'No movie logged yet.';
-  return `<div class="main mvsum"><div class="mvnext"><span class="mveye">Picks next</span><div class="mvname" style="color:${esc(nx.c)}">${esc(nx.n)}</div></div><div class="mvtix">${tix}</div><div class="mvfoot"><p class="say">${lastline}</p><button class="mvbtn" data-mvh>Tap for history ›</button></div></div>`;
+  return `<div class="main mvsum"><div class="mvnext"><div class="mvname" style="color:${esc(nx.c)}">${esc(nx.n)}</div><span class="mveye">picks next</span></div><div class="mvtix">${tix}</div><div class="mvfoot"><p class="say">${lastline}</p><button class="mvbtn" data-mvh>Tap for history ›</button></div></div>`;
 },
 ops(d){
   const now=slot(),n=now.day+ahead,wk=K[nd(n).getUTCDay()];
