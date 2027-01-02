@@ -391,7 +391,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 {
 /* Nothing personal is in this file. The board's content arrives in feed.json, encrypted;
    the key is made on the display from the code typed at setup and never leaves it. */
-const APP='ef613a69a6',PREVIEW=null;
+const APP='72f0bff180',PREVIEW=null;
 let FACES=[],people=['',''],made=0,morning=null;
 const $=id=>document.getElementById(id),deck=$('deck');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -536,7 +536,7 @@ function amDay(d,now,off){
     return {kind:'easy',start,end:easy,leave:easy,holiday,later:(e.label||'Basketball')+' at '+new Date(bell).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}}
   return {kind:'easy',start,end:easy,leave:easy,holiday}}
 function amState(p,now){if(!p||now<p.start||now>=p.end)return null;
-  if(p.kind==='easy'){let wk='ok',wl=0;const d8=new Date(now);d8.setHours(8,0,0,0);if(now<+d8){wk='sleep';wl=+d8-now}return {s:new Date(now).getHours()*60+new Date(now).getMinutes()<390?0:7,easy:true,left:p.end-now,walk:0,wake:wk,wleft:wl};}
+  if(p.kind==='easy'){let wk='ok',wl=0;const d8=new Date(now);d8.setHours(8,30,0,0);if(now<+d8){wk='sleep';wl=+d8-now}return {s:new Date(now).getHours()*60+new Date(now).getMinutes()<390?0:7,easy:true,left:p.end-now,walk:0,wake:wk,wleft:wl};}
   const L=p.leave-now,LN=90*1e3,wake=p.wake?(now<p.wake?'sleep':L>30*AM_M?'ok':null):null;
   if(L<=LN&&L>=-LN)return {s:5,leaveNow:true,left:L,walk:1,rang:false,wake,wleft:0};
   const s=L>90*AM_M?0:L>60*AM_M?1:L>30*AM_M?2:L>15*AM_M?3:L>5*AM_M?4:L>LN?5:6;
